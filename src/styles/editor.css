@@ -838,3 +838,34 @@ body {
 }
 
 
+/* ========== Projects synced from the dashboard ========== */
+.project-meta {
+  color: var(--text-muted);
+}
+
+.editor-content .step-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.step-list li {
+  display: flex;
+  gap: 10px;
+}
+
+.step-list li > span:first-child {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.step-list li.done {
+  color: var(--text-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

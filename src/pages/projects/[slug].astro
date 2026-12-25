@@ -31,8 +31,37 @@ const notesHtml = renderMarkdown(project.notes, `/images/${project.slug}/`, proj
     <strong>Status:</strong> {project.status}{Number(project.progress) !== -1 && <><br /><strong>Progress:</strong> {project.progress}%</>}
   </p>
 
-  <h2>Build Log</h2>
-  <Fragment set:html={notesHtml} />
+  {project.summary && <blockquote>{project.summary}</blockquote>}
+
+  {project.steps.length > 0 && (
+    <Fragment>
+      <h2>Steps</h2>
+      <ul class="step-list">
+        {project.steps.map((s) => (
+          <li class:list={[{ done: s.done }]}>
+            <span aria-hidden="true">{s.done ? '[x]' : '[ ]'}</span>
+            <span>{s.text}{s.done && <span class="sr-only"> (done)</span>}</span>
+          </li>
+        ))}
+      </ul>
+    </Fragment>
+  )}
+
+  {project.writeup.map((s) => (
+    <Fragment>
+      <h2>{s.heading}</h2>
+      <Fragment set:html={renderMarkdown(s.body, `/images/${project.slug}/`, project.slug)} />
+    </Fragment>
+  ))}
+
+  {(project.notes.trim() || !project.synced) && (
+    <Fragment>
+      <h2>{project.synced ? 'Notes' : 'Build Log'}</h2>
+      <Fragment set:html={notesHtml} />
+    </Fragment>
+  )}
+
+  {project.updated && <p class="project-meta">Last updated {project.updated}</p>}
 
   <ModelViewerInit />
 </EditorLayout>

@@ -1,6 +1,6 @@
 ---
 import EditorLayout from '../layouts/EditorLayout.astro';
-import { loadProjects } from '../lib/projects';
+import { isActive, isCompleted, loadProjects } from '../lib/projects';
 
 const projects = loadProjects();
 const projectList = projects.map((p) => ({ slug: p.slug, title: p.title }));
@@ -9,8 +9,9 @@ const totalProjects = projects.length;
 const esp32Builds = projects.filter((p) => p.tags.includes('embedded') || p.tags.includes('esp32')).length;
 const pcbsDesigned = projects.filter((p) => p.tags.includes('pcb')).length;
 const Prints = projects.filter((p) => p.tags.includes('3d print') || p.tags.includes('3D print') || p.tags.includes('3d printing')).length;
-const activeProjects = projects.filter((p) => p.status === 'building' && p.progress > 0);
-const CompletedProjects = projects.filter((p) => p.progress === 100);
+const activeProjects = projects.filter(isActive);
+const CompletedProjects = projects.filter(isCompleted);
+const upNext = projects.filter((p) => p.synced && ['idea', 'planning', 'paused'].includes(p.status));
 
 const TODO = projects.filter((p) => p.status === 'todo' || p.status === 'TODO');
 const TODOTAGS = TODO.filter((p) => p.tags.length > 0).flatMap((p) => p.tags);
@@ -66,16 +67,16 @@ const TODOTAGS = TODO.filter((p) => p.tags.length > 0).flatMap((p) => p.tags);
     {activeProjects.map((p) => (
       <li>
           <a href={`/projects/${p.slug}`}>
-            {p.title} ({p.progress}%)
+            {p.title}{p.progress >= 0 && ` (${p.progress}%)`}
           </a>
-        <div class="progress-bar">
+        {p.progress >= 0 && <div class="progress-bar">
           <div class="progress-track">
             <div
               class="progress-fill"
               style={`width: ${p.progress}%`}
             />
           </div>
-        </div>
+        </div>}
       </li>
     ))}
   </ul>
@@ -84,6 +85,20 @@ const TODOTAGS = TODO.filter((p) => p.tags.length > 0).flatMap((p) => p.tags);
   )}
   
   <br>
+
+  {upNext.length > 0 && (
+    <Fragment>
+      <h2>Up Next</h2>
+      <ul class="project-list-dashboard">
+        {upNext.map((p) => (
+          <li>
+            <a href={`/projects/${p.slug}`}>{p.title}</a> <span class="project-meta">({p.status})</span>
+          </li>
+        ))}
+      </ul>
+      <br>
+    </Fragment>
+  )}
 
   <h2>Completed Projects</h2>
   <ul class="project-list-dashboard">

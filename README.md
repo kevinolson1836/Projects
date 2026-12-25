@@ -43,6 +43,15 @@ projects/
     notes.md       # Markdown build log
 ```
 
+### Projects from the dashboard
+
+The project dashboard in Claude also feeds the site. Projects switched to **On website** there are saved to `dashboard/projects.json`, and the build turns each one into a page:
+
+- If its page matches a folder's `slug`, the dashboard's status, steps and write-up are added to that page. `notes.md`, images and models stay as they are.
+- Otherwise it gets a new page at `/projects/{id}`. Add a folder with the same `slug` later to give it notes, images and models.
+
+`dashboard/projects.json` is generated, so make edits in the dashboard. To refresh it from an export: `node scripts/sync-dashboard.js export.jsonl`. Private projects and fields are left out.
+
 ### Embedding images
 
 Images in `notes.md` are supported. Put image files in **`public/images/{project-slug}/`** and reference them with a relative path in Markdown:
