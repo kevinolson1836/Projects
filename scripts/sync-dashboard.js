@@ -5,8 +5,9 @@
  *   node scripts/sync-dashboard.js path/to/export.jsonl
  *
  * This repo and the site are public and the dashboard is not, so:
- *   - only projects with `publish: true` are written
+ *   - projects switched off there (`publish: false`) are left out; the rest are written
  *   - only the fields listed below are copied (private `notes` never are)
+ *   - a "Next steps" that is only a note to self ("Confirm status...") is left out
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 const STATUSES = ['idea', 'planning', 'building', 'testing', 'paused', 'done'];
 const SECTIONS = ['overview', 'goals', 'parts', 'design', 'build', 'challenges', 'results', 'lessons', 'next'];
+
+const NOTE_TO_SELF = /^(confirm|add current)\b/i;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outFile = path.join(root, 'dashboard', 'projects.json');
@@ -41,12 +44,13 @@ if (docs.length === 0) {
 }
 
 const projects = docs
-  .filter(({ data }) => data.publish === true)
+  .filter(({ data }) => data.publish !== false)
   .map(({ id, data }) => {
     if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`Unexpected project id: ${id}`);
     const writeup = {};
     for (const key of SECTIONS) {
       const body = text(data.writeup?.[key]);
+      if (key === 'next' && NOTE_TO_SELF.test(body)) continue;
       if (body) writeup[key] = body;
     }
     return {
