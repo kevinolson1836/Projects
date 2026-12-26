@@ -4,8 +4,8 @@
 #include <LEAmDNS.h>
 
 #ifndef STASSID
-#define STASSID "It Hurts When IP"
-#define STAPSK "Getsomemeds!"
+#define STASSID ""
+#define STAPSK ""
 #endif
 
 const char* ssid = STASSID;

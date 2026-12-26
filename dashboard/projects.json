@@ -513,7 +513,7 @@
     },
     {
       "id": "prism-display",
-      "page": "prism-display",
+      "page": "reflective-cube",
       "name": "Prism Display",
       "summary": "ESP32 display that shows GIFs and JPEGs through a prism.",
       "status": "building",

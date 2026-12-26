@@ -2,19 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
+import { slugify } from './slug';
 
 export interface WorkItem {
   label: string;
   href: string;
-  external?: boolean;
 }
 
-export const workItems: WorkItem[] = [
-  { label: 'Siemens', href: 'https://notion.so', external: true },
-  { label: 'GitHub', href: 'https://github.com', external: true },
-  { label: 'Figma', href: 'https://figma.com', external: true },
-  { label: 'Slack', href: 'https://slack.com', external: true },
-];
+export interface WorkFolder {
+  title: string;
+  items: WorkItem[];
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORK_ROOT = path.resolve(__dirname, '../../projects/work');
@@ -72,4 +70,29 @@ export function loadWork(): Work[] {
 
 export function getWorkBySlug(slug: string): Work | undefined {
   return loadWork().find((w) => w.slug === slug);
+}
+
+/** Main folders shown below WORK in the sidebar. */
+export const profileFolders: WorkFolder[] = [
+  { title: 'LinkedIn', items: [{ label: 'Profile', href: 'https://www.linkedin.com/in/kevin-olson12/' }] },
+  {
+    title: 'GitHub',
+    items: [
+      { label: 'Profile', href: 'https://github.com/kevinolson1836' },
+      { label: 'Projects repo', href: 'https://github.com/kevinolson1836/Projects' },
+    ],
+  },
+];
+
+/**
+ * Folders inside WORK in the sidebar. Each `## Employer` in the work notes becomes a folder,
+ * holding the bold job title on the first line under it.
+ */
+export function workFolders(): WorkFolder[] {
+  const notes = loadWork()[0]?.notes.replace(/\r\n/g, '\n') ?? '';
+  return notes.split(/^## /m).slice(1).map((section) => {
+    const [title, ...body] = section.split('\n').map((line) => line.trim());
+    const role = body.find(Boolean)?.match(/^\*\*(.+?)\*\*/)?.[1] ?? 'Overview';
+    return { title, items: [{ label: role, href: `/work#${slugify(title)}` }] };
+  });
 }

@@ -1,157 +1,91 @@
 ---
 interface Props {
   currentTab: string;
-  projects: { slug: string; title: string }[];
 }
 
-const { currentTab, projects } = Astro.props;
-const CLOSED_TABS_KEY = 'kevins-lab-closed-tabs';
+const { currentTab } = Astro.props;
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
 ---
 
-<script is:inline>
-  (function () {
-    const key = 'kevins-lab-closed-tabs';
-    let closed = [];
-    try {
-      closed = JSON.parse(localStorage.getItem(key) || '[]');
-    } catch (_) {
-      closed = [];
-    }
-    if (!closed.length) return;
-    const style = document.createElement('style');
-    style.textContent = closed
-      .map((id) => `.editor-tab[data-tab-id="${id}"]{display:none !important;}`)
-      .join('\n');
-    document.head.appendChild(style);
-  })();
-</script>
-
-<div class="editor-tabs" id="editor-tabs">
-  <button
-    type="button"
-    class="tabs-close-all"
-    id="tabs-close-all"
-    title="Close all tabs"
-    aria-label="Close all tabs"
-  >
+<div class="editor-tabs" id="editor-tabs" data-current={currentTab} data-path={path}>
+  <button type="button" class="tabs-close-all" id="tabs-close-all" title="Close all tabs" aria-label="Close all tabs">
     <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
       <path d="M7.116 8 1 1.884 1.884 1 8 7.116 14.116 1 15 1.884 8.884 8 15 14.116 14.116 15 8 8.884 1.884 15 1 14.116z"/>
     </svg>
   </button>
-  <div
-    class:list={['editor-tab', { active: currentTab === 'readme.md' }]}
-    data-tab-id="readme.md"
-  >
-    <a href="/" class="tab-link">
-      <span class="tab-name">readme.md</span>
-    </a>
-    <button
-      type="button"
-      class="tab-close"
-      aria-label="Close readme.md tab"
-    >
-      ×
-    </button>
+  <div class="editor-tab active">
+    <a href={path} class="tab-link"><span class="tab-name">{currentTab}</span></a>
   </div>
-  <div
-    class:list={['editor-tab', { active: currentTab === 'dashboard.md' }]}
-    data-tab-id="dashboard.md"
-  >
-    <a href="/dashboard" class="tab-link">
-      <span class="tab-name">dashboard.md</span>
-    </a>
-    <button
-      type="button"
-      class="tab-close"
-      aria-label="Close dashboard.md tab"
-    >
-      ×
-    </button>
-  </div>
-  {projects.map((p) => (
-    <div
-      class:list={['editor-tab', { active: currentTab === `${p.slug}.md` }]}
-      data-tab-id={`${p.slug}.md`}
-    >
-      <a href={`/projects/${p.slug}`} class="tab-link">
-        <span class="tab-name">{p.slug}.md</span>
-      </a>
-      <button
-        type="button"
-        class="tab-close"
-        aria-label={`Close ${p.slug}.md tab`}
-      >
-        ×
-      </button>
-    </div>
-  ))}
 </div>
 
-<script define:vars={{ CLOSED_TABS_KEY }}>
-  document.addEventListener('DOMContentLoaded', () => {
-    const key = CLOSED_TABS_KEY;
-    let closed = [];
-    try {
-      closed = JSON.parse(localStorage.getItem(key) || '[]');
-    } catch (_) {
-      closed = [];
-    }
+<script is:inline>
+  // Tabs are the pages this visitor has opened, kept in localStorage. Inline, so they don't flash in.
+  (function () {
+    var KEY = 'kevins-lab-open-tabs';
+    var bar = document.getElementById('editor-tabs');
+    var closeAll = document.getElementById('tabs-close-all');
+    var current = { name: bar.dataset.current, href: bar.dataset.path };
+    var tabs = [];
 
-    const activeTab = document.querySelector('.editor-tab.active');
-    const currentId = activeTab?.getAttribute('data-tab-id');
-    if (currentId) {
-      closed = closed.filter((id) => id !== currentId);
+    function load() {
       try {
-        localStorage.setItem(key, JSON.stringify(closed));
-      } catch (_) {}
+        var saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+        tabs = Array.isArray(saved)
+          ? saved.filter(function (t) { return t && typeof t.name === 'string' && /^\/(?!\/)/.test(t.href); })
+          : [];
+      } catch (_) { tabs = []; }
+    }
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify(tabs)); } catch (_) {}
     }
 
-    const closeAllBtn = document.getElementById('tabs-close-all');
-    closeAllBtn?.addEventListener('click', () => {
-      const allTabs = document.querySelectorAll('.editor-tab');
-      const updated = [];
-      allTabs.forEach((tab) => {
-        const id = tab.getAttribute('data-tab-id');
-        if (id) updated.push(id);
-        tab.classList.add('tab-closed');
+    function close(tab) {
+      load();
+      var i = tabs.findIndex(function (t) { return t.href === tab.href; });
+      if (i >= 0) tabs.splice(i, 1);
+      save();
+      if (tab.href !== current.href) return render();
+      var next = tabs[i] || tabs[i - 1];
+      window.location.href = next ? next.href : '/';
+    }
+
+    function render() {
+      bar.querySelectorAll('.editor-tab').forEach(function (el) { el.remove(); });
+      tabs.forEach(function (tab) {
+        var el = document.createElement('div');
+        el.className = 'editor-tab' + (tab.href === current.href ? ' active' : '');
+        var link = document.createElement('a');
+        link.href = tab.href;
+        link.className = 'tab-link';
+        var name = document.createElement('span');
+        name.className = 'tab-name';
+        name.textContent = tab.name;
+        link.appendChild(name);
+        var x = document.createElement('button');
+        x.type = 'button';
+        x.className = 'tab-close';
+        x.textContent = '×';
+        x.setAttribute('aria-label', 'Close ' + tab.name + ' tab');
+        x.addEventListener('click', function () { close(tab); });
+        el.append(link, x);
+        bar.appendChild(el);
       });
-      try {
-        localStorage.setItem(key, JSON.stringify(updated));
-      } catch (_) {}
+      var active = bar.querySelector('.editor-tab.active');
+      if (active) bar.scrollLeft = active.offsetLeft - bar.offsetLeft - 40;
+    }
+
+    load();
+    // The 404 page has no address of its own to come back to.
+    if (current.name !== '404.md' && !tabs.some(function (t) { return t.href === current.href; })) {
+      tabs.push(current);
+      save();
+    }
+    if (current.name !== '404.md') render();
+
+    closeAll.addEventListener('click', function () {
+      tabs = [];
+      save();
       window.location.href = '/';
     });
-
-    const tabs = document.querySelectorAll('.editor-tab');
-    tabs.forEach((tab) => {
-      const tabId = tab.getAttribute('data-tab-id');
-      if (tabId && closed.includes(tabId)) {
-        tab.classList.add('tab-closed');
-      }
-
-      const closeBtn = tab.querySelector('.tab-close');
-      closeBtn?.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const id = tab.getAttribute('data-tab-id');
-        if (!id) return;
-
-        let updated = [];
-        try {
-          updated = JSON.parse(localStorage.getItem(key) || '[]');
-        } catch (_) {}
-        if (!updated.includes(id)) updated.push(id);
-        try {
-          localStorage.setItem(key, JSON.stringify(updated));
-        } catch (_) {}
-
-        tab.classList.add('tab-closed');
-
-        if (tab.classList.contains('active')) {
-          const firstVisible = document.querySelector('.editor-tab:not(.tab-closed) .tab-link');
-          const href = firstVisible?.getAttribute('href');
-          if (href) window.location.href = href;
-        }
-      });
-    });
-  });
+  })();
 </script>

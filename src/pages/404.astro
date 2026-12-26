@@ -1,0 +1,12 @@
+---
+import EditorLayout from '../layouts/EditorLayout.astro';
+import { loadProjects } from '../lib/projects';
+
+const projectList = loadProjects().map((p) => ({ slug: p.slug, title: p.title }));
+---
+
+<EditorLayout title="Page not found" currentTab="404.md" projects={projectList}>
+  <h1>Page not found</h1>
+  <p>There's no file at this address. It may have been renamed or removed.</p>
+  <p><a href="/tracker">Search all projects</a> or go back to the <a href="/">readme</a>.</p>
+</EditorLayout>

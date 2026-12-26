@@ -1,0 +1,99 @@
+---
+import EditorLayout from '../layouts/EditorLayout.astro';
+import { describe, loadProjects, stageOf, STAGES } from '../lib/projects';
+
+const projects = loadProjects();
+const projectList = projects.map((p) => ({ slug: p.slug, title: p.title }));
+
+const cards = projects
+  .map((p) => ({
+    ...p,
+    stage: stageOf(p),
+    blurb: p.summary || (p.notes.trim() ? describe(p) : ''),
+    done: p.steps.filter((s) => s.done).length,
+    next: p.steps.find((s) => !s.done)?.text,
+  }))
+  .sort((a, b) => b.updated.localeCompare(a.updated));
+const filters = STAGES
+  .map((stage) => ({ stage, count: cards.filter((c) => c.stage === stage).length }))
+  .filter((f) => f.count > 0);
+---
+
+<EditorLayout
+  title="Project tracker"
+  description="Every project in Kevin's Lab, from ideas to finished builds, with progress and next steps."
+  currentTab="projects.md"
+  projects={projectList}
+>
+  <h1>Project tracker</h1>
+
+  <input class="tracker-search" id="tracker-search" type="search" placeholder="Search projects" aria-label="Search projects" />
+  <div class="tracker-filters" id="tracker-filters">
+    <button type="button" class="tracker-filter" data-filter="" aria-pressed="true">All {cards.length}</button>
+    {filters.map((f) => (
+      <button type="button" class="tracker-filter" data-filter={f.stage} aria-pressed="false">{f.stage} {f.count}</button>
+    ))}
+  </div>
+  <p class="tracker-count" id="tracker-count" role="status">{cards.length} projects</p>
+
+  {cards.map((c) => (
+    <article class="tracker-card" data-stage={c.stage} data-search={[c.title, c.blurb, ...c.tags].join(' ').toLowerCase()}>
+      <div class="tracker-card-top">
+        <h2><a href={`/projects/${c.slug}`}>{c.title}</a></h2>
+        <span class="tracker-stage">{c.stage}</span>
+      </div>
+      {c.blurb && <p>{c.blurb}</p>}
+      {c.progress >= 0 && c.stage !== 'done' && (
+        <div class="progress-bar">
+          <div class="progress-track"><div class="progress-fill" style={`width: ${c.progress}%`} /></div>
+          <span>{c.progress}%</span>
+        </div>
+      )}
+      {c.next && <p><strong>Next:</strong> {c.next} <span class="project-meta">({c.done} of {c.steps.length} done)</span></p>}
+      {c.steps.length > 0 && (
+        <details>
+          <summary>Steps</summary>
+          <ul class="step-list">
+            {c.steps.map((s) => (
+              <li class:list={[{ done: s.done }]}>
+                <span aria-hidden="true">{s.done ? '[x]' : '[ ]'}</span>
+                <span>{s.text}{s.done && <span class="sr-only"> (done)</span>}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {c.updated && <p class="project-meta">Updated {c.updated}</p>}
+    </article>
+  ))}
+</EditorLayout>
+
+<script>
+  const search = document.getElementById('tracker-search') as HTMLInputElement;
+  const count = document.getElementById('tracker-count')!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.tracker-filter')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.tracker-card')];
+  let stage = '';
+
+  function apply() {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const card of cards) {
+      const match = (!stage || card.dataset.stage === stage) && words.every((w) => card.dataset.search!.includes(w));
+      card.hidden = !match;
+      if (match) shown++;
+    }
+    count.textContent = shown === 0 ? 'No projects match.' : `${shown} project${shown === 1 ? '' : 's'}`;
+  }
+
+  search.addEventListener('input', apply);
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      stage = button.dataset.filter ?? '';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      apply();
+    });
+  }
+  // The browser may restore typed text on back or reload.
+  apply();
+</script>

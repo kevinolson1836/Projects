@@ -1,6 +1,6 @@
 ---
 import EditorLayout from '../../layouts/EditorLayout.astro';
-import { loadProjects } from '../../lib/projects';
+import { describe, loadProjects } from '../../lib/projects';
 import { renderMarkdown } from '../../lib/markdown';
 import ModelViewerInit from '../../components/ModelViewerInit.astro';
 
@@ -16,22 +16,58 @@ const { project } = Astro.props;
 const projects = loadProjects();
 const projectList = projects.map((p) => ({ slug: p.slug, title: p.title }));
 
-const notesHtml = renderMarkdown(project.notes, `/images/${project.slug}/`, project.slug);
+// Files are served by folder name, which can differ from the slug.
+const files = encodeURIComponent(project.dir || project.slug);
+const render = (md: string) => renderMarkdown(md, `/images/${files}/`, files);
+
+// The page already shows the title, so notes drop theirs and their sections sit at the same level as the rest.
+function notesBody(md: string): string {
+  const text = md.replace(/\r\n/g, '\n').trim();
+  const titles = text.match(/^# .*$/gm) ?? [];
+  return titles.length === 1 && text.startsWith('# ')
+    ? text.replace(/^# .*\n*/, '')
+    : text.replace(/^# /gm, '## ');
+}
+const notes = notesBody(project.notes);
+const notesHtml = render(notes);
+const firstImage = notesHtml.match(/<img src="(\/[^"]+\.(?:png|jpe?g))"/i)?.[1];
+
+// YAML dates arrive as Date objects.
+const started = new Date(project.started);
+const startedText = project.started && !Number.isNaN(started.getTime())
+  ? started.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+  : '';
+const updatedText = project.updated
+  ? new Date(project.updated).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+  : '';
+const progress = Number(project.progress);
 ---
 
 <EditorLayout
   title={project.title}
+  description={describe(project)}
+  image={firstImage}
   currentTab={`${project.slug}.md`}
   projects={projectList}
   currentSlug={project.slug}
 >
   <h1>{project.title}</h1>
 
-  <p>
-    <strong>Status:</strong> {project.status}{Number(project.progress) !== -1 && <><br /><strong>Progress:</strong> {project.progress}%</>}
-  </p>
+  {project.summary && <p>{project.summary}</p>}
 
-  {project.summary && <blockquote>{project.summary}</blockquote>}
+  <h2>Stats</h2>
+  <div class="stats-grid">
+    <p><strong>Status:</strong> {project.status}</p>
+    {startedText && <p><strong>Started:</strong> {startedText}</p>}
+    {updatedText && <p><strong>Updated:</strong> {updatedText}</p>}
+    {project.tags.length > 0 && <p><strong>Tags:</strong> {project.tags.join(', ')}</p>}
+    {progress >= 0 && <p><strong>Progress:</strong> {progress}%</p>}
+  </div>
+  {progress >= 0 && (
+    <div class="progress-bar">
+      <div class="progress-track"><div class="progress-fill" style={`width: ${progress}%`} /></div>
+    </div>
+  )}
 
   {project.steps.length > 0 && (
     <Fragment>
@@ -50,18 +86,16 @@ const notesHtml = renderMarkdown(project.notes, `/images/${project.slug}/`, proj
   {project.writeup.map((s) => (
     <Fragment>
       <h2>{s.heading}</h2>
-      <Fragment set:html={renderMarkdown(s.body, `/images/${project.slug}/`, project.slug)} />
+      <Fragment set:html={render(s.body)} />
     </Fragment>
   ))}
 
-  {(project.notes.trim() || !project.synced) && (
+  {notes && (
     <Fragment>
-      <h2>{project.synced ? 'Notes' : 'Build Log'}</h2>
+      {!notes.startsWith('#') && <h2>Notes</h2>}
       <Fragment set:html={notesHtml} />
     </Fragment>
   )}
-
-  {project.updated && <p class="project-meta">Last updated {project.updated}</p>}
 
   <ModelViewerInit />
 </EditorLayout>

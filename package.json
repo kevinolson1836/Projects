@@ -19,6 +19,7 @@
     "js-yaml": "^4.1.0",
     "marked": "^15.0.0",
     "node": "^22.22.1",
+    "occt-import-js": "^0.0.23",
     "three": "^0.170.0"
   },
   "devDependencies": {

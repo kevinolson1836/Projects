@@ -1,0 +1,10 @@
+---
+// Shows public/logo.svg in the surrounding text color: the file itself is too dark for this background.
+interface Props {
+  size: number;
+}
+
+const { size } = Astro.props;
+---
+
+<span class="site-logo" style={`width: ${size}px; height: ${size}px`} aria-hidden="true"></span>

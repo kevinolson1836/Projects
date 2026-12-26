@@ -1,9 +1,22 @@
 ---
 import EditorLayout from '../layouts/EditorLayout.astro';
-import { loadProjects } from '../lib/projects';
+import Logo from '../components/Logo.astro';
+import { isActive, isCompleted, loadProjects, stageOf, type Project } from '../lib/projects';
 
 const projects = loadProjects();
 const projectList = projects.map((p) => ({ slug: p.slug, title: p.title }));
+
+const hasTag = (p: Project, tag: RegExp) => p.tags.some((t) => tag.test(String(t)));
+// Dashboard projects have no tags, so look in their summary and parts as well.
+const textOf = (p: Project) => [p.title, p.summary, ...p.writeup.filter((s) => s.heading.startsWith('Parts')).map((s) => s.body)].join(' ');
+const isBuilt = (p: Project) => !['idea', 'planning'].includes(stageOf(p));
+
+const totalProjects = projects.length;
+const esp32Builds = projects.filter((p) => isBuilt(p) && (hasTag(p, /^(embedded|esp32)/i) || /esp32/i.test(textOf(p)))).length;
+const pcbsDesigned = projects.filter((p) => hasTag(p, /^pcb$/i)).length;
+const Prints = projects.filter((p) => hasTag(p, /^3d print/i)).length;
+const activeProjects = projects.filter(isActive);
+const CompletedProjects = projects.filter(isCompleted);
 ---
 
 <EditorLayout
@@ -11,7 +24,7 @@ const projectList = projects.map((p) => ({ slug: p.slug, title: p.title }));
   currentTab="readme.md"
   projects={projectList}
 >
-  <h1>Kevin's Lab</h1>
+  <h1 class="home-title"><Logo size={56} />Kevin's Lab</h1>
 
   <p>
     This site is a <strong>dev log</strong> of my projects. I use it to document what I'm building with quick notes and ideas I jot down while working—think of it as a scratchpad that happens to live on the web.
@@ -43,9 +56,39 @@ const projectList = projects.map((p) => ({ slug: p.slug, title: p.title }));
     There's a separate section in the sidebar for <strong>Work</strong>—résumé, portfolio links, and other career-related info. If you're here for that, switch to the Work view in the activity bar on the left.
   </p>
 
-  <hr />
+  <h2>Stats</h2>
+  <div class="stats-grid">
+    <p><strong>Projects:</strong> {totalProjects}</p>
+    <p><strong>ESP32 Builds:</strong> {esp32Builds}</p>
+    <p><strong>PCBs Designed:</strong> {pcbsDesigned}</p>
+    <p><strong>3D Prints:</strong> {Prints}</p>
+  </div>
+
+  <h2>Active Projects</h2>
+  <ul class="project-list-dashboard">
+    {activeProjects.map((p) => (
+      <li>
+        <a href={`/projects/${p.slug}`}>
+          {p.title}{p.progress >= 0 && ` (${p.progress}%)`}
+        </a>
+        {p.progress >= 0 && <div class="progress-bar">
+          <div class="progress-track">
+            <div class="progress-fill" style={`width: ${p.progress}%`} />
+          </div>
+        </div>}
+      </li>
+    ))}
+  </ul>
+  {activeProjects.length === 0 && <p>No active builds right now.</p>}
+
+  <h2>Completed Projects</h2>
+  <ul class="project-list-dashboard">
+    {CompletedProjects.map((p) => (
+      <li><a href={`/projects/${p.slug}`}>&gt; {p.title}</a></li>
+    ))}
+  </ul>
 
   <p>
-    <a href="/dashboard">Dashboard</a> — stats and active projects overview.
+    Looking for something else? The <a href="/tracker">project tracker</a> has every project, including ideas and paused ones.
   </p>
 </EditorLayout>

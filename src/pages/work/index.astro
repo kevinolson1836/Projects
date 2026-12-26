@@ -1,6 +1,7 @@
 ---
 import EditorLayout from '../../layouts/EditorLayout.astro';
 import { loadWork } from '../../lib/work';
+import { slugify } from '../../lib/slug';
 import { loadProjects } from '../../lib/projects';
 import { renderMarkdown } from '../../lib/markdown';
 import ModelViewerInit from '../../components/ModelViewerInit.astro';
@@ -11,13 +12,16 @@ const work = workEntries[0];
 const projects = loadProjects();
 const projectList = projects.map((p) => ({ slug: p.slug, title: p.title }));
 
-const notesHtml = work ? renderMarkdown(work.notes, `/images/${work.slug}/`, work.slug) : '';
-console.log(work.started);
+// Each employer's heading gets an id, so the sidebar can link to it.
+const notesHtml = work
+  ? renderMarkdown(work.notes, `/images/${work.slug}/`, work.slug)
+      .replace(/<h2>(.*?)<\/h2>/g, (_, title) => `<h2 id="${slugify(title)}">${title}</h2>`)
+  : '';
 
 
 function formatDate(date) {
   const d = new Date(date);
-  const options = {year: 'numeric', month: 'short', day: 'numeric' };
+  const options = {year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' };
   return d.toLocaleDateString('en-US', options);
 }
 
@@ -49,6 +53,7 @@ function getWorkDuration(workDuration) {
 
 <EditorLayout
   title={work?.title ?? 'Work'}
+  description="Kevin Olson's work history: building automation, healthcare IT and more."
   currentTab="work.md"
   projects={projectList}
   currentSlug={work?.slug}
@@ -57,14 +62,19 @@ function getWorkDuration(workDuration) {
     <>
       <h1>{work.title}</h1>
 
-      <p><strong>Status:</strong> {work.status}</p>
-      <p><strong>Company:</strong> {work.company}</p>
-      <p><strong>Started:</strong> {formatDate(work.started)}</p>
-      {work.ended && <p><strong>Ended:</strong> {formatDate(work.ended)}</p>}
-      <p><strong>Duration:</strong> {getWorkDuration(work)}</p>
+      <p>
+        Where I've worked and what I did there. You can also find me on <a href="https://www.linkedin.com/in/kevin-olson12/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.
+      </p>
 
-      <br>
-      <br>
+      <h2>Stats</h2>
+      <div class="stats-grid">
+        <p><strong>Status:</strong> {work.status}</p>
+        <p><strong>Company:</strong> {work.company}</p>
+        <p><strong>Started:</strong> {formatDate(work.started)}</p>
+        {work.ended && <p><strong>Ended:</strong> {formatDate(work.ended)}</p>}
+        <p><strong>Duration:</strong> {getWorkDuration(work)}</p>
+      </div>
+
       <Fragment set:html={notesHtml} />
 
       <ModelViewerInit />

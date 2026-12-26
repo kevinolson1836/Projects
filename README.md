@@ -31,7 +31,8 @@ Output in `dist/`.
 
 ## Project structure
 
-- **Dashboard** (`/`) – stats and active projects
+- **Home** (`/`) – intro, stats, active and completed projects
+- **Project tracker** (`/tracker`) – every project with search, stage filters, progress and steps
 - **Project pages** (`/projects/[slug]`) – build logs (Markdown) with code highlighting
 
 Add projects by creating folders under `projects/`:
@@ -66,7 +67,7 @@ Images in `notes.md` are supported. Put image files in **`public/images/{project
 
 ### Work sidebar
 
-The activity bar has two views: **Explorer** (project files) and **Work** (work-related links). Edit `src/lib/work.ts` to add or change Work items (e.g. Notion, GitHub, Figma). Use `external: true` and a full URL for links that open in a new tab.
+The activity bar has three views: **Explorer** (project files), **Work** (work-related links) and **Projects** (the tracker). Work gets a folder for each `## Employer` heading in `projects/work/notes.md`. The LinkedIn and GitHub folders are set in `src/lib/work.ts`.
 
 ## Tech
 

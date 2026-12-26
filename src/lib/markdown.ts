@@ -12,7 +12,7 @@ marked.setOptions({
     breaks: true
 });
 
-const MODEL_EXT = /\.(stl|obj|glb|gltf)$/i;
+const MODEL_EXT = /\.(stl|obj|glb|gltf|3mf|step|stp)$/i;
 
 /**
  * Render markdown to HTML.

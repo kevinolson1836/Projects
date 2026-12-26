@@ -48,8 +48,8 @@
 
 // ===================== CONFIG =====================
 // WiFi credentials — change these
-#define WIFI_SSID     "It Hurts When IP"
-#define WIFI_PASSWORD "Getsomemeds!"
+#define WIFI_SSID     ""
+#define WIFI_PASSWORD ""
 
 // TFT uses VSPI (managed entirely by TFT_eSPI via User_Setup.h)
 // TFT pins: MOSI=23, SCLK=18, CS=15, DC=2, RST=4

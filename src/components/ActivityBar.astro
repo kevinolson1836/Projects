@@ -1,9 +1,15 @@
 ---
-// Explorer + Work + Ideas views; active state set by client via path
+import Logo from './Logo.astro';
+
+// Explorer + Work + Projects views; active state set by client via path
 ---
 
 <div class="activity-bar" id="activity-bar">
-  <a href="/dashboard" class="activity-bar-item active" id="activity-explorer" title="Explorer">
+  <a href="/" class="activity-bar-logo" title="Kevin's Lab" aria-label="Kevin's Lab home">
+    <Logo size={30} />
+  </a>
+
+  <a href="/" class="activity-bar-item active" id="activity-explorer" title="Explorer">
     <svg viewBox="0 0 24 24" width="24" height="24">
       <path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h5v5h5v11H6z"/>
     </svg>
@@ -16,81 +22,42 @@
     </svg>
   </a>
 
-  <a href="/ideas" class="activity-bar-item" id="activity-ideas" title="Ideas">
+  <a href="/tracker" class="activity-bar-item" id="activity-tracker" title="Project tracker">
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M9 18h6"/>
-      <path d="M10 22h4"/>
-      <path d="M12 2a7 7 0 0 0-4 12c.5.5 1 1.5 1 2h6c0-.5.5-1.5 1-2a7 7 0 0 0-4-12z"/>
+      <rect x="3" y="4" width="5" height="16" rx="1"/>
+      <rect x="10" y="4" width="5" height="10" rx="1"/>
+      <rect x="17" y="4" width="4" height="13" rx="1"/>
     </svg>
   </a>
 </div>
 
 <script>
+  import { isCollapsed, isMobile, setCollapsed } from '../scripts/sidebar';
+
+  const VIEWS = ['explorer', 'work', 'tracker'];
+
   function getActiveView() {
     const path = window.location.pathname;
     if (path.startsWith('/work')) return 'work';
-    if (path.startsWith('/ideas')) return 'ideas';
+    if (path.startsWith('/tracker')) return 'tracker';
     return 'explorer';
   }
 
-  function setActiveView() {
-    const view = getActiveView();
+  const active = getActiveView();
+  const panels = document.getElementById('sidebar-panels');
+  if (panels) panels.dataset.active = active;
 
-    const explorer = document.getElementById('activity-explorer');
-    const work = document.getElementById('activity-work');
-    const ideas = document.getElementById('activity-ideas');
-    const sidebar = document.getElementById('sidebar-panels');
-
-    explorer?.classList.toggle('active', view === 'explorer');
-    work?.classList.toggle('active', view === 'work');
-    ideas?.classList.toggle('active', view === 'ideas');
-
-    if (sidebar) sidebar.dataset.active = view;
-  }
-
-  setActiveView();
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const explorer = document.getElementById('activity-explorer');
-    const work = document.getElementById('activity-work');
-    const ideas = document.getElementById('activity-ideas'); // ✅ FIXED
-
-    const sidebar = document.getElementById('editor-sidebar');
-    const expandTab = document.getElementById('sidebar-expand-tab');
-    const STORAGE_KEY = 'kevins-lab-sidebar-collapsed';
-
-    function setCollapsed(collapsed) {
-      if (!sidebar) return;
-      sidebar.classList.toggle('collapsed', collapsed);
-      if (expandTab) expandTab.hidden = !collapsed;
-      try {
-        localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '');
-      } catch (_) {}
-    }
-
-    function isCollapsed() {
-      if (!sidebar) return false;
-      try {
-        return sidebar.classList.contains('collapsed') || localStorage.getItem(STORAGE_KEY) === '1';
-      } catch (_) {
-        return sidebar.classList.contains('collapsed');
-      }
-    }
-
-    function handleActivityClick(e, targetView) {
-      const currentView = getActiveView();
-      const currentlyCollapsed = isCollapsed();
-
-      if (currentView === targetView) {
+  for (const view of VIEWS) {
+    const item = document.getElementById(`activity-${view}`);
+    item?.classList.toggle('active', view === active);
+    item?.addEventListener('click', (e) => {
+      // The current view's icon opens and closes the sidebar, like VS Code.
+      if (view === active) {
         e.preventDefault();
-        setCollapsed(!currentlyCollapsed);
-      } else if (currentlyCollapsed) {
+        setCollapsed(!isCollapsed());
+      } else if (isCollapsed() && !isMobile()) {
         setCollapsed(false);
       }
-    }
-
-    explorer?.addEventListener('click', (e) => handleActivityClick(e, 'explorer'));
-    work?.addEventListener('click', (e) => handleActivityClick(e, 'work'));
-    ideas?.addEventListener('click', (e) => handleActivityClick(e, 'ideas')); // ✅ now works
-  });
+    });
+  }
 </script>

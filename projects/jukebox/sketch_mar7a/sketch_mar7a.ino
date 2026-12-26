@@ -9,8 +9,8 @@
 #include <Adafruit_PN532.h>
 
 // ===== WIFI =====
-const char* ssid = "It Hurts When IP";
-const char* password = "Getsomemeds!";
+const char* ssid = "";
+const char* password = "";
 
 // ===== NFC I2C =====
 #define SDA_PIN 22

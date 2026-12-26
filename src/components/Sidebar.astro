@@ -1,5 +1,6 @@
 ---
-import { workItems } from '../lib/work';
+import { profileFolders, workFolders } from '../lib/work';
+import { linkedImages, loadProjects, modelSize, STAGES, stageOf } from '../lib/projects';
 
 interface Props {
   projects: { slug: string; title: string }[];
@@ -8,6 +9,43 @@ interface Props {
 }
 
 const { projects, currentSlug, currentTab } = Astro.props;
+
+const loaded = loadProjects();
+const all = currentTab === 'projects.md' ? loaded : [];
+
+function previewType(name: string): 'image' | 'model' | 'none' {
+  if (/\.(png|jpe?g|gif|webp|svg)$/i.test(name)) return 'image';
+  if (/\.(stl|obj|glb|gltf|3mf|step|stp)$/i.test(name)) return 'model';
+  return 'none';
+}
+
+/** Images and models of each project, as folders of links. All of them open in the preview. */
+const filesBySlug = new Map(loaded.map((p) => {
+  // The dev server can't find files whose & is encoded, and addresses don't need it to be.
+  const encode = (part: string) => encodeURIComponent(part).replace(/%26/g, '&');
+  const url = (root: string, name: string) => `/${root}/${encode(p.dir)}/${encode(name)}`;
+  return [p.slug, [
+    {
+      title: 'images',
+      items: [
+        ...p.images.map((name) => ({ name, href: url('images', name), preview: previewType(name) })),
+        ...linkedImages(p).map((image) => ({ ...image, preview: 'image' as const })),
+      ],
+    },
+    {
+      title: '3d-models',
+      items: p.models.map((name) => ({
+        name,
+        href: url('models', name),
+        preview: previewType(name),
+        size: Math.round(modelSize(p, name)),
+      })),
+    },
+  ].filter((folder) => folder.items.length > 0)] as const;
+}));
+const groups = STAGES
+  .map((stage) => ({ stage, items: all.filter((p) => stageOf(p) === stage) }))
+  .filter((g) => g.items.length > 0);
 ---
 
 <aside class="editor-sidebar" id="editor-sidebar">
@@ -21,7 +59,7 @@ const { projects, currentSlug, currentTab } = Astro.props;
     <!-- Explorer panel: PROJECTS = main header, then dashboard + collapsible project folders -->
     <div class="sidebar-panel" id="panel-explorer">
       <div class="tree-section expanded">
-        <div class="tree-section-header tree-section-label">
+        <button type="button" class="tree-section-header" aria-expanded="true">
           <span class="chevron" aria-hidden="true">
             <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4L10 8L6 12V4Z"/></svg>
           </span>
@@ -31,7 +69,7 @@ const { projects, currentSlug, currentTab } = Astro.props;
             </svg>
           </span>
           PROJECTS
-        </div>
+        </button>
         <div class="tree-section-children">
           <ul class="sidebar-file-list">
             <li>
@@ -42,16 +80,6 @@ const { projects, currentSlug, currentTab } = Astro.props;
                   </svg>
                 </span>
                 <span class="file-name">readme.md</span>
-              </a>
-            </li>
-            <li>
-              <a href="/dashboard" aria-current={currentTab === 'dashboard.md' ? 'page' : undefined}>
-                <span class="file-icon">
-                  <svg viewBox="0 0 16 16" width="16" height="16">
-                    <path fill="#519ABA" d="M13.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L13.5 3zM13 13H3V3h3.29l.85.85.36.14H13v9z"/>
-                  </svg>
-                </span>
-                <span class="file-name">dashboard.md</span>
               </a>
             </li>
           </ul>
@@ -79,36 +107,77 @@ const { projects, currentSlug, currentTab } = Astro.props;
                     <span class="file-name">notes.md</span>
                   </a>
                 </li>
-                <li>
-                  <span class="tree-placeholder">
-                    <span class="file-icon">
-                      <svg viewBox="0 0 16 16" width="16" height="16">
-                        <path fill="#90A4AE" d="M14.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L14.5 3z"/>
-                      </svg>
-                    </span>
-                    <span class="file-name">images</span>
-                  </span>
-                </li>
-                <li>
-                  <span class="tree-placeholder">
-                    <span class="file-icon">
-                      <svg viewBox="0 0 16 16" width="16" height="16">
-                        <path fill="#90A4AE" d="M14.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L14.5 3z"/>
-                      </svg>
-                    </span>
-                    <span class="file-name">3d-models</span>
-                  </span>
-                </li>
               </ul>
+              {filesBySlug.get(p.slug)?.map((folder) => (
+                <details class="tree-project tree-subfolder">
+                  <summary class="tree-project-summary">
+                    <span class="chevron" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4L10 8L6 12V4Z"/></svg>
+                    </span>
+                    <span class="tree-folder-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path fill="#90A4AE" d="M14.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L14.5 3zm-.51 8.49V13h-12V7h4.49l.35-.15.86-.86H14v4.5z"/>
+                      </svg>
+                    </span>
+                    <span class="file-name">{folder.title}</span>
+                  </summary>
+                  <ul class="sidebar-file-list">
+                    {folder.items.map((item) => (
+                      <li>
+                        <a href={item.href} data-preview={item.preview} data-size={'size' in item && Number(item.size) > 15 ? String(item.size) : undefined}>
+                          <span class="file-icon">
+                            <svg viewBox="0 0 16 16" width="16" height="16">
+                              <path fill="#519ABA" d="M13.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L13.5 3zM13 13H3V3h3.29l.85.85.36.14H13v9z"/>
+                            </svg>
+                          </span>
+                          <span class="file-name">{item.name}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
             </details>
           ))}
         </div>
       </div>
     </div>
+    <!-- Tracker panel: projects grouped by stage -->
+    <div class="sidebar-panel" id="panel-tracker">
+      {groups.map((g) => (
+        <details class="tree-project">
+          <summary class="tree-project-summary">
+            <span class="chevron" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4L10 8L6 12V4Z"/></svg>
+            </span>
+            <span class="tree-folder-icon" data-stage={g.stage} aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="16" height="16">
+                <path fill="var(--stage)" d="M14.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L14.5 3zm-.51 8.49V13h-12V7h4.49l.35-.15.86-.86H14v4.5z"/>
+              </svg>
+            </span>
+            <span class="file-name">{g.stage} ({g.items.length})</span>
+          </summary>
+          <ul class="sidebar-file-list">
+            {g.items.map((p) => (
+              <li>
+                <a href={`/projects/${p.slug}`}>
+                  <span class="file-icon">
+                    <svg viewBox="0 0 16 16" width="16" height="16">
+                      <path fill="#519ABA" d="M13.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L13.5 3zM13 13H3V3h3.29l.85.85.36.14H13v9z"/>
+                    </svg>
+                  </span>
+                  <span class="file-name">{p.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
     <!-- Work panel -->
     <div class="sidebar-panel" id="panel-work">
       <div class="tree-section expanded">
-        <div class="tree-section-header tree-section-label">
+        <button type="button" class="tree-section-header" aria-expanded="true">
           <span class="chevron" aria-hidden="true">
             <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4L10 8L6 12V4Z"/></svg>
           </span>
@@ -119,16 +188,68 @@ const { projects, currentSlug, currentTab } = Astro.props;
             </svg>
           </span>
           WORK
-        </div>
+        </button>
         <div class="tree-section-children">
           <ul class="sidebar-file-list">
-            {workItems.map((item) => (
+            <li>
+              <a href="/work" aria-current={currentTab === 'work.md' ? 'page' : undefined}>
+                <span class="file-icon">
+                  <svg viewBox="0 0 16 16" width="16" height="16">
+                    <path fill="#519ABA" d="M13.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L13.5 3zM13 13H3V3h3.29l.85.85.36.14H13v9z"/>
+                  </svg>
+                </span>
+                <span class="file-name">Work history</span>
+              </a>
+            </li>
+          </ul>
+          {workFolders().map((folder) => (
+            <details class="tree-project">
+              <summary class="tree-project-summary">
+                <span class="chevron" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4L10 8L6 12V4Z"/></svg>
+                </span>
+                <span class="tree-folder-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="16" height="16">
+                    <path fill="#90A4AE" d="M14.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L14.5 3zm-.51 8.49V13h-12V7h4.49l.35-.15.86-.86H14v4.5z"/>
+                  </svg>
+                </span>
+                <span class="file-name">{folder.title}</span>
+              </summary>
+              <ul class="sidebar-file-list">
+                {folder.items.map((item) => (
+                  <li>
+                    <a href={item.href}>
+                      <span class="file-icon">
+                        <svg viewBox="0 0 16 16" width="16" height="16">
+                          <path fill="#519ABA" d="M13.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L13.5 3zM13 13H3V3h3.29l.85.85.36.14H13v9z"/>
+                        </svg>
+                      </span>
+                      <span class="file-name">{item.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
+      </div>
+      {profileFolders.map((folder) => (
+        <div class="tree-section expanded">
+          <button type="button" class="tree-section-header" aria-expanded="true">
+            <span class="chevron" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4L10 8L6 12V4Z"/></svg>
+            </span>
+            <span class="tree-folder-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="16" height="16">
+                <path fill="#90A4AE" d="M14.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L14.5 3zm-.51 8.49V13h-12V7h4.49l.35-.15.86-.86H14v4.5z"/>
+              </svg>
+            </span>
+            {folder.title.toUpperCase()}
+          </button>
+          <ul class="sidebar-file-list tree-section-children">
+            {folder.items.map((item) => (
               <li>
-                <a
-                  href={item.href}
-                  target={item.external ? '_blank' : undefined}
-                  rel={item.external ? 'noopener noreferrer' : undefined}
-                >
+                <a href={item.href} target="_blank" rel="noopener noreferrer">
                   <span class="file-icon">
                     <svg viewBox="0 0 16 16" width="16" height="16">
                       <path fill="#519ABA" d="M13.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L13.5 3zM13 13H3V3h3.29l.85.85.36.14H13v9z"/>
@@ -140,7 +261,7 @@ const { projects, currentSlug, currentTab } = Astro.props;
             ))}
           </ul>
         </div>
-      </div>
+      ))}
     </div>
   </div>
   <button type="button" class="sidebar-expand-tab" id="sidebar-expand-tab" title="Expand sidebar" aria-label="Expand sidebar" hidden>
@@ -148,46 +269,171 @@ const { projects, currentSlug, currentTab } = Astro.props;
   </button>
 </aside>
 
+<dialog class="file-preview" id="file-preview" aria-labelledby="file-preview-name">
+  <div class="file-preview-bar">
+    <span class="file-name" id="file-preview-name"></span>
+    <a class="file-preview-button" id="file-preview-download" download>Download</a>
+    <button type="button" id="file-preview-close" aria-label="Close preview">×</button>
+  </div>
+  <div id="file-preview-body"></div>
+</dialog>
+
+<script is:inline>
+  // Runs before first paint, so a closed sidebar never flashes open.
+  (function () {
+    var collapsed = window.matchMedia('(max-width: 768px)').matches;
+    try { collapsed = collapsed || localStorage.getItem('kevins-lab-sidebar-collapsed') === '1'; } catch (_) {}
+    if (!collapsed) return;
+    document.getElementById('editor-sidebar').classList.add('collapsed');
+    document.getElementById('sidebar-expand-tab').hidden = false;
+  })();
+</script>
+
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const KEY = 'kevins-lab-sidebar-collapsed';
-    const sidebar = document.getElementById('editor-sidebar');
-    const collapseBtn = document.getElementById('sidebar-collapse-btn');
-    const expandTab = document.getElementById('sidebar-expand-tab');
-    const panels = document.getElementById('sidebar-panels');
-    const title = document.getElementById('sidebar-title');
+  import { isCollapsed, isMobile, setCollapsed } from '../scripts/sidebar';
+  import { handleMissing } from '../scripts/missing-images';
 
-    function setCollapsed(collapsed) {
-      if (!sidebar) return;
-      sidebar.classList.toggle('collapsed', collapsed);
-      if (expandTab) expandTab.hidden = !collapsed;
-      try { localStorage.setItem(KEY, collapsed ? '1' : ''); } catch (_) {}
-    }
+  document.getElementById('sidebar-collapse-btn')?.addEventListener('click', () => setCollapsed(true));
+  document.getElementById('sidebar-expand-tab')?.addEventListener('click', () => setCollapsed(false));
 
-    function isCollapsed() {
-      try { return localStorage.getItem(KEY) === '1'; } catch (_) { return false; }
-    }
+  // On phones the sidebar covers the page: tapping the page closes it.
+  document.querySelector('.editor-main')?.addEventListener('click', (e) => {
+    if (!isMobile() || isCollapsed()) return;
+    e.preventDefault();
+    setCollapsed(true);
+  });
 
-    if (isCollapsed()) setCollapsed(true);
-
-    collapseBtn?.addEventListener('click', () => setCollapsed(true));
-    expandTab?.addEventListener('click', () => setCollapsed(false));
-
-    if (panels && title) {
-      const updateTitle = () => {
-        const active = panels.dataset.active || 'explorer';
-        title.textContent = active === 'work' ? 'Work' : 'Explorer';
-      };
-      updateTitle();
-      const observer = new MutationObserver(updateTitle);
-      observer.observe(panels, { attributes: true, attributeFilter: ['data-active'] });
-    }
-
-    // Keep current project folder open when navigating
-    const currentProject = document.querySelector('.tree-project a[aria-current="page"]')?.closest('.tree-project');
-    const currentSlug = currentProject?.dataset.project;
-    document.querySelectorAll('.tree-project').forEach((el) => {
-      if (el.getAttribute('data-project') === currentSlug) el.setAttribute('open', '');
+  // Images and 3D models open in a preview over the page.
+  const preview = document.getElementById('file-preview') as HTMLDialogElement;
+  const previewBody = document.getElementById('file-preview-body')!;
+  const download = document.getElementById('file-preview-download') as HTMLAnchorElement;
+  function showMessage(text: string, ...extra: Node[]) {
+    const box = document.createElement('div');
+    box.className = 'file-preview-message';
+    const msg = document.createElement('p');
+    msg.textContent = text;
+    box.append(msg, ...extra);
+    previewBody.replaceChildren(box);
+  }
+  document.querySelectorAll<HTMLAnchorElement>('a[data-preview]').forEach((link) => {
+    link.addEventListener('click', async (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      const name = link.textContent?.trim() ?? '';
+      document.getElementById('file-preview-name')!.textContent = name;
+      download.href = link.href;
+      // Browsers only allow downloads from this site; images hosted elsewhere open in a new tab.
+      const external = link.origin !== window.location.origin;
+      download.textContent = external ? 'Open original' : 'Download';
+      download.target = external ? '_blank' : '';
+      download.rel = external ? 'noopener noreferrer' : '';
+      if (external) download.removeAttribute('download');
+      else download.download = name;
+      preview.showModal();
+      if (link.dataset.preview === 'image') {
+        const img = document.createElement('img');
+        img.src = link.href;
+        img.alt = name;
+        handleMissing(img, name);
+        previewBody.replaceChildren(img);
+      } else if (link.dataset.preview === 'model') {
+        const showModel = async () => {
+          const viewer = document.createElement('div');
+          viewer.dataset.src = link.href;
+          viewer.dataset.label = name;
+          viewer.dataset.large = '';
+          previewBody.replaceChildren(viewer);
+          const { mountViewer } = await import('../scripts/model-viewer');
+          if (viewer.isConnected) mountViewer(viewer);
+        };
+        if (!link.dataset.size) return showModel();
+        const load = document.createElement('button');
+        load.type = 'button';
+        load.className = 'file-preview-button';
+        load.textContent = 'Show model';
+        load.addEventListener('click', showModel);
+        showMessage(`This is a large model (${link.dataset.size} MB), so it can take a while to load.`, load);
+      } else {
+        const ext = name.split('.').pop()?.toLowerCase();
+        const app = ext?.startsWith('f3') ? 'Fusion 360' : 'a CAD program';
+        showMessage(`.${ext} files can't be shown in the browser. Download it to open it in ${app}.`);
+      }
     });
   });
+  document.getElementById('file-preview-close')?.addEventListener('click', () => preview.close());
+  preview.addEventListener('click', (e) => { if (e.target === preview) preview.close(); });
+  preview.addEventListener('close', () => previewBody.replaceChildren());
+
+  // Main folders (PROJECTS, WORK...) open and close when clicked.
+  document.querySelectorAll('.tree-section-header').forEach((header) => {
+    header.addEventListener('click', () => {
+      const section = header.closest('.tree-section');
+      const open = section?.classList.toggle('expanded') ?? true;
+      section?.classList.toggle('collapsed', !open);
+      header.setAttribute('aria-expanded', String(open));
+    });
+  });
+
+  // A link to a section of this page doesn't reload it, so close the phone sidebar to show the section.
+  document.querySelectorAll('.sidebar-file-list a[href*="#"]').forEach((link) => {
+    link.addEventListener('click', () => { if (isMobile()) setCollapsed(true); });
+  });
+
+  // Names too long for the sidebar pop out over the page while hovered or focused.
+  // Fixed to the window, because the sidebar clips anything inside it.
+  const ITEMS = '.tree-project-summary, .sidebar-file-list a';
+  const sidebar = document.getElementById('editor-sidebar');
+  const popout = document.createElement('div');
+  popout.className = 'sidebar-popout';
+  popout.setAttribute('aria-hidden', 'true');
+  popout.hidden = true;
+  document.body.appendChild(popout);
+  let popped: Element | null = null;
+
+  function hidePopout() {
+    popped?.classList.remove('popped');
+    popped = null;
+    popout.hidden = true;
+  }
+
+  function showPopout(target: EventTarget | null) {
+    const item = (target as Element | null)?.closest?.(ITEMS) ?? null;
+    if (item && item === popped) return;
+    hidePopout();
+    const name = item?.querySelector<HTMLElement>('.file-name');
+    if (!item || !name || !sidebar) return;
+    item.classList.add('popped');
+    const nameBox = name.getBoundingClientRect();
+    // Hovering enlarges items by 10%, which can also push the end of a name out of view.
+    if (nameBox.left + name.scrollWidth * 1.1 < sidebar.getBoundingClientRect().right - 10) {
+      item.classList.remove('popped');
+      return;
+    }
+    popped = item;
+    const itemBox = item.getBoundingClientRect();
+    popout.textContent = name.textContent;
+    popout.classList.toggle('current', item.getAttribute('aria-current') === 'page');
+    popout.style.left = `${nameBox.left}px`;
+    popout.style.top = `${itemBox.top}px`;
+    popout.style.height = `${itemBox.height}px`;
+    popout.style.lineHeight = `${itemBox.height}px`;
+    popout.hidden = false;
+  }
+
+  sidebar?.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') showPopout(e.target); });
+  sidebar?.addEventListener('pointerleave', hidePopout);
+  sidebar?.addEventListener('focusin', (e) => {
+    if ((e.target as Element).matches(':focus-visible')) showPopout(e.target);
+  });
+  sidebar?.addEventListener('focusout', hidePopout);
+  sidebar?.addEventListener('scroll', hidePopout, true);
+
+  const TITLES: Record<string, string> = { explorer: 'Explorer', work: 'Work', tracker: 'Projects' };
+  const panels = document.getElementById('sidebar-panels');
+  const title = document.getElementById('sidebar-title');
+  if (panels && title) {
+    const updateTitle = () => { title.textContent = TITLES[panels.dataset.active || 'explorer']; };
+    updateTitle();
+    new MutationObserver(updateTitle).observe(panels, { attributes: true, attributeFilter: ['data-active'] });
+  }
 </script>

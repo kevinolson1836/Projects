@@ -9,12 +9,25 @@ import Analytics from '@vercel/analytics/astro'
 
 interface Props {
   title: string;
+  description?: string;
+  /** Site path of the link preview image. */
+  image?: string;
   currentTab: string;
   projects: { slug: string; title: string }[];
   currentSlug?: string;
 }
 
-const { title, currentTab, projects: allProjects, currentSlug } = Astro.props;
+const {
+  title,
+  description = "Kevin Olson's dev log: 3D printing, electronics, PCBs and home lab projects, with notes, photos and models.",
+  image = '/og.png',
+  currentTab,
+  projects: allProjects,
+  currentSlug,
+} = Astro.props;
+const fullTitle = title.includes("Kevin's Lab") ? title : `${title} — Kevin's Lab`;
+const pageUrl = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site);
+const imageUrl = new URL(image, Astro.site);
 const projects = allProjects.filter((p: { slug: string; title: string }) => p.slug !== 'example' && p.slug !== 'work');
 ---
 
@@ -23,7 +36,20 @@ const projects = allProjects.filter((p: { slug: string; title: string }) => p.sl
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title} — Kevin's Lab</title>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={pageUrl} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kevin's Lab" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
     <Analytics />
   </head>
   <body>
@@ -31,7 +57,7 @@ const projects = allProjects.filter((p: { slug: string; title: string }) => p.sl
       <ActivityBar />
       <Sidebar projects={projects} currentSlug={currentSlug} currentTab={currentTab} />
       <main class="editor-main">
-        <Tabs currentTab={currentTab} projects={projects} />
+        <Tabs currentTab={currentTab} />
         <div class="editor-content background-swirl" >
           <div class="editor-content-inner">
             <slot />
@@ -69,5 +95,13 @@ const projects = allProjects.filter((p: { slug: string; title: string }) => p.sl
         <StatusBar currentTab={currentTab} />
       </main>
     </div>
+    <script>
+      import { handleMissing } from '../scripts/missing-images';
+
+      document.querySelectorAll<HTMLImageElement>('.editor-content img').forEach((img) => {
+        const file = decodeURIComponent(new URL(img.src).pathname.split('/').pop() ?? '');
+        handleMissing(img, img.alt || file);
+      });
+    </script>
   </body>
 </html>

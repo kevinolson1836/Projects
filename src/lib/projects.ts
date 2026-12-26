@@ -3,18 +3,27 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { loadDashboard, stepProgress, writeupSections, type DashboardProject, type Step, type WriteupSection } from './dashboard';
+import { slugify } from './slug';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECTS_ROOT = path.resolve(__dirname, '../../projects');
 
+/** Every status, whether from a project.yaml or the dashboard, as one of the dashboard's six. */
+export const STAGES = ['idea', 'planning', 'building', 'testing', 'paused', 'done'] as const;
+export type Stage = (typeof STAGES)[number];
+
 export interface Project {
   slug: string;
+  /** Folder under projects/, which images and models are served by. Empty for dashboard-only projects. */
+  dir: string;
   title: string;
   status: string;
   progress: number;
   started: string;
   tags: string[];
   notes: string;
+  /** File names in public/images/{dir} and 3d-models. */
+  images: string[];
   models: string[];
   /** The rest comes from the project dashboard, for projects published there. */
   synced: boolean;
@@ -22,6 +31,17 @@ export interface Project {
   updated: string;
   steps: Step[];
   writeup: WriteupSection[];
+}
+
+const IMAGES_ROOT = path.resolve(__dirname, '../../public/images');
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg)$/i;
+
+function listFiles(dir: string): string[] {
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return [];
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 }
 
 const NOT_SYNCED = { synced: false, summary: '', updated: '', steps: [], writeup: [] };
@@ -41,13 +61,51 @@ function applyDashboard(project: Project, d: DashboardProject): Project {
   };
 }
 
+export function stageOf(p: Project): Stage {
+  const s = p.status.toLowerCase();
+  if ((!p.synced && p.progress === 100) || /^(done|completed?)$/.test(s)) return 'done';
+  if (/hold|paused/.test(s)) return 'paused';
+  if (/planning/.test(s)) return 'planning';
+  if (/testing/.test(s)) return 'testing';
+  if (/building|active/.test(s)) return 'building';
+  return 'idea';
+}
+
+/** Short plain-text description for search results, link previews and cards. */
+export function describe(p: Project): string {
+  const firstParagraph = p.notes
+    .split('\n')
+    .filter((line) => !/^\s*(#|!\[|```|$)/.test(line))
+    .map((line) => line.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`>]/g, '').replace(/^\s*-\s*/, '').trim())
+    .find((line) => line.length > 20);
+  const text = p.summary || firstParagraph || `${p.title}, a project from Kevin's Lab.`;
+  return text.length > 160 ? `${text.slice(0, 157).replace(/\s+\S*$/, '')}...` : text;
+}
+
+/** Size of a file in 3d-models, in MB. */
+export function modelSize(p: Project, name: string): number {
+  return fs.statSync(path.join(PROJECTS_ROOT, p.dir, '3d-models', name)).size / 1e6;
+}
+
+/** Images in the notes that are hosted on other sites, named like files. */
+export function linkedImages(p: Project): { name: string; href: string }[] {
+  const found = new Map<string, string>();
+  for (const [, alt, href] of p.notes.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)/g)) {
+    const file = new URL(href).pathname.split('/').pop() ?? '';
+    const ext = file.match(/\.\w+$/)?.[0] ?? '';
+    // "hexagon desk" says more than most web file names, but "GIF" does not.
+    const generic = !alt.trim() || `.${alt.trim().toLowerCase()}` === ext.toLowerCase();
+    found.set(href, generic ? file : alt.trim() + ext);
+  }
+  return [...found].map(([href, name]) => ({ name, href }));
+}
+
 export function isActive(p: Project): boolean {
-  if (p.synced) return p.status === 'building' || p.status === 'testing';
-  return p.status === 'building' && p.progress > 0;
+  return ['building', 'testing'].includes(stageOf(p));
 }
 
 export function isCompleted(p: Project): boolean {
-  return p.synced ? p.status === 'completed' : p.progress === 100;
+  return stageOf(p) === 'done';
 }
 
 function getProjectDirs(): string[] {
@@ -55,7 +113,7 @@ function getProjectDirs(): string[] {
     return [];
   }
   return fs.readdirSync(PROJECTS_ROOT, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && d.name !== 'EXAMPLE' && d.name !== 'work')
+    .filter((d) => d.isDirectory() && d.name !== 'EXAMPLE' && d.name !== 'work' && d.name !== 'TODO')
     .map((d) => d.name);
 }
 
@@ -78,22 +136,20 @@ export function loadProjects(): Project[] {
       ? fs.readFileSync(notesPath, 'utf-8')
       : '';
 
-    const models =
-      fs.existsSync(modelsDir) && fs.statSync(modelsDir).isDirectory()
-        ? fs
-            .readdirSync(modelsDir, { withFileTypes: true })
-            .filter((entry) => entry.isFile())
-            .map((entry) => entry.name)
-        : [];
+    // .mtl files only hold colors for the .obj next to them.
+    const models = listFiles(modelsDir).filter((name) => !/\.mtl$/i.test(name));
+    const images = listFiles(path.join(IMAGES_ROOT, dir)).filter((name) => IMAGE_EXT.test(name));
 
     projects.push({
-      slug: (data.slug as string) ?? dir,
+      slug: slugify((data.slug as string) ?? dir),
+      dir,
       title: (data.title as string) ?? dir,
       status: (data.status as string) ?? 'unknown',
       progress: (data.progress as number) ?? 0,
       started: (data.started as string) ?? '',
       tags: Array.isArray(data.tags) ? (data.tags as string[]) : [],
       notes,
+      images,
       models,
       ...NOT_SYNCED,
     });
@@ -101,11 +157,12 @@ export function loadProjects(): Project[] {
 
   // Published dashboard projects update a matching page, or get a new one.
   for (const d of loadDashboard()) {
-    const i = projects.findIndex((p) => p.slug === d.page);
+    const page = slugify(d.page);
+    const i = projects.findIndex((p) => p.slug === page);
     if (i >= 0) {
       projects[i] = applyDashboard(projects[i], d);
     } else {
-      const blank = { slug: d.page, title: d.name, status: '', progress: -1, started: '', tags: [], notes: '', models: [] };
+      const blank = { slug: page, dir: '', title: d.name, status: '', progress: -1, started: '', tags: [], notes: '', images: [], models: [] };
       projects.push(applyDashboard({ ...blank, ...NOT_SYNCED }, d));
     }
   }
