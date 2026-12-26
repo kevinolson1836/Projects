@@ -1,0 +1,604 @@
+{
+  "synced": "2026-12-26T00:34:07.146Z",
+  "projects": [
+    {
+      "id": "aang-commander-deck",
+      "page": "aang-commander-deck",
+      "name": "Avatar Aang Commander deck",
+      "summary": "Magic: The Gathering Commander deck led by Avatar Aang.",
+      "status": "idea",
+      "updated": "2026-10-25",
+      "steps": [],
+      "writeup": {
+        "overview": "A Commander deck with Avatar Aang as the commander, preferably bought premade rather than built card by card.",
+        "next": "Pick a premade list."
+      }
+    },
+    {
+      "id": "air-quality-sensor",
+      "page": "air-quality-sensor",
+      "name": "Air quality sensor",
+      "summary": "DIY sensor for CO2, VOC, PM2.5 and temp/humidity on ESP32, PoE powered.",
+      "status": "building",
+      "updated": "2026-11-23",
+      "steps": [
+        {
+          "text": "Choose sensors",
+          "done": true
+        },
+        {
+          "text": "Choose board and PoE setup",
+          "done": true
+        },
+        {
+          "text": "Enclosure drawing",
+          "done": true
+        },
+        {
+          "text": "Build ESP32-S3-ETH version",
+          "done": false
+        },
+        {
+          "text": "Build Feather V2 version",
+          "done": false
+        },
+        {
+          "text": "Print enclosure",
+          "done": false
+        }
+      ],
+      "writeup": {
+        "overview": "A DIY air quality monitor measuring temperature, humidity, CO2, VOC and particulates.",
+        "parts": "- SCD41 (CO2, temp, humidity)\n- SGP41 (VOC)\n- Adafruit PMSA003I (PM2.5/PM10), chosen over the Sensirion SPS30 (kept for a possible upgrade)\n- Build 1: Waveshare ESP32-S3-ETH with Waveshare PoE module\n- Build 2: Adafruit ESP32 Feather V2 with a STEMMA QT chain (PMSA003I, SGP41, SCD41, BME680, BH1750)",
+        "design": "- Wall powered, no battery\n- Enclosure: 99 mm square, hex logo lid, vented sides\n- Engineering drawing made, to be printed blueprint style for the wall"
+      }
+    },
+    {
+      "id": "bacnet-tool",
+      "page": "bacnet-tool",
+      "name": "BACnet troubleshooting tool",
+      "summary": "Portable battery-powered BACnet/IP and MS/TP troubleshooter. ESP32-S3 with one W5500, isolated RS-485, WiFi web UI, display, auto baud, PCAP export.",
+      "status": "idea",
+      "updated": "2026-12-19",
+      "steps": [
+        {
+          "text": "Order parts",
+          "done": false
+        },
+        {
+          "text": "Set up ESP-IDF and repo",
+          "done": false
+        },
+        {
+          "text": "MS/TP passive sniffer",
+          "done": false
+        },
+        {
+          "text": "Auto baud detect",
+          "done": false
+        },
+        {
+          "text": "BACnet/IP capture and decoder",
+          "done": false
+        },
+        {
+          "text": "BBMD sniffer",
+          "done": false
+        },
+        {
+          "text": "WiFi web UI and stats",
+          "done": false
+        },
+        {
+          "text": "Network health and conflict pages",
+          "done": false
+        },
+        {
+          "text": "USB logging",
+          "done": false
+        },
+        {
+          "text": "PCAP export, display, DIPs, fuel gauge",
+          "done": false
+        },
+        {
+          "text": "Active MS/TP mode",
+          "done": false
+        },
+        {
+          "text": "Enclosure and field test",
+          "done": false
+        }
+      ],
+      "writeup": {
+        "overview": "A portable, battery-powered BACnet troubleshooting tool for building automation work. Plug it into a BACnet/IP network or an MS/TP trunk, connect over WiFi from a phone or laptop, and see network health and device info in a web UI.",
+        "goals": "- BACnet/IP and MS/TP support\n- WiFi web UI for live stats\n- Battery powered, several hours per charge\n- Plenty of BACnet detail to speed up troubleshooting\n- Auto baud detection for MS/TP\n- BBMD sniffer: find BBMDs, show BDT and FDT, flag misconfigurations\n- A why-is-it-slow page and a duplicates and conflicts page, for sites with bad networks where devices drop in and out\n- One Ethernet port and a USB stick for external storage\n- Small stats screen, main power switch, 10 DIP switches for field settings",
+        "parts": "- ESP32-S3 (16 MB flash, 8 MB PSRAM)\n- One W5500 Ethernet module with RJ45, in MACRAW mode\n- Isolated RS-485 module with separate DE and RE pins\n- 2.0 in ST7789 display\n- MAX17048 fuel gauge and MCP23017 DIP expander\n- 10-position DIP switch and a toggle power switch\n- USB-A host port with a current-limited power switch, and a FAT32 USB drive\n- Charge and boost board with one 18650 cell",
+        "design": "- ESP32 over a Raspberry Pi for battery life, boot time and MS/TP timing\n- W5500 and display on separate SPI buses\n- 8 DIPs read through the I2C expander; termination and bias switched in hardware\n- Pull-down on DE/RE so the transceiver never drives the bus at boot\n- Power switch on the boost EN pin so it still charges while off\n- Passive listen-only by default, optional active MS/TP mode\n- PCAP export for Wireshark (MS/TP link type 165, Ethernet 1)\n- BBMD sniffer: passive BVLC parsing on UDP 47808 finds BBMDs from Forwarded-NPDU traffic and tracks foreign device registrations; an optional active Read-BDT and Read-FDT probe runs only in participant mode\n- Network health page: request-to-reply response times, retries, timeouts, broadcast load and device online/offline history, ending in a short list of top suspects\n- Conflicts page: duplicate IPs, device instances and MS/TP MACs, devices changing IP, network number conflicts\n- Single Ethernet port. COV counts and the second port were dropped: on a switched network, unicast COV notifications between other devices are only forwarded to the destination device's port, so the tool never sees them. Capturing them would need an inline software bridge (two W5500s) or a mirror/SPAN port, which is too difficult and risky here: it adds latency and makes the tool a point of failure on an already flaky network, and a mirror port is often not available on site\n- Because of that, the health and conflict pages work from broadcasts (Who-Is, I-Am) and traffic addressed to the tool, so they will be limited without a mirror port\n- USB stick storage: the S3's native USB runs as a host with a switched 5 V supply, a FAT filesystem and rotating PCAP files; DIP 8 off flushes and closes files so it is safe to remove",
+        "next": "Set up ESP-IDF and the repo, build the MS/TP passive sniffer, then auto baud."
+      }
+    },
+    {
+      "id": "battery-monitor",
+      "page": "battery-monitor",
+      "name": "Battery monitor over Matter",
+      "summary": "LiPo battery % monitor on a XIAO ESP32-C6, reporting to HomeKit via Matter.",
+      "status": "building",
+      "updated": "2026-11-26",
+      "steps": [
+        {
+          "text": "Choose board and approach",
+          "done": true
+        },
+        {
+          "text": "Wire voltage divider and filter cap",
+          "done": false
+        },
+        {
+          "text": "Firmware with esp-matter",
+          "done": false
+        },
+        {
+          "text": "Battery % showing in HomeKit",
+          "done": false
+        }
+      ],
+      "writeup": {
+        "overview": "Reads LiPo voltage through a resistor divider on an ADC pin and reports battery percentage over Matter so it shows up in Apple HomeKit.",
+        "parts": "- Seeed XIAO ESP32-C6\n- Resistor divider on an ADC pin with a 10 nF cap\n- ESP-IDF with esp-matter",
+        "design": "- Battery on a Matter Power Source endpoint, GPIO2 blink alongside\n- Firmware draft generated with Copilot and reviewed in chat"
+      }
+    },
+    {
+      "id": "bed-sensor",
+      "page": "bed-sensor",
+      "name": "Bed occupancy sensor",
+      "summary": "Ultra-low-power ESP32-C6 force sensor to detect when you are in bed.",
+      "status": "idea",
+      "updated": "2026-11-26",
+      "steps": [],
+      "writeup": {
+        "overview": "An ESP32-C6 project using ESP-IDF, as low power as possible. Started as a motion sensor and is now focused on a cheap pressure or force sensor (around $1) to automate things when you are in bed.",
+        "next": "Pick the sensor."
+      }
+    },
+    {
+      "id": "challenge-coin",
+      "page": "challenge-coin",
+      "name": "Challenge coin pipeline",
+      "summary": "Design pipeline for challenge coins, for 3D printing and sand casting.",
+      "status": "building",
+      "updated": "2026-08-23",
+      "steps": [],
+      "writeup": {
+        "overview": "Pipeline: SVG to Fusion 360 to a depth map, then Python mesh generation with posterization, for 3D printing or sand casting."
+      }
+    },
+    {
+      "id": "custom-chip",
+      "page": "custom-chip",
+      "name": "Custom chip idea",
+      "summary": "Getting a custom chip made as cheaply as possible, with a visual RAM style display.",
+      "status": "idea",
+      "updated": "2026-09-20",
+      "steps": [],
+      "writeup": {
+        "overview": "Exploring having a chip manufactured, as a beginner at chip design, with the lowest cost option. Interested in lights that show chip state (visual RAM) and whether a sorting algorithm and random number generator could fit and tie into a display.",
+        "next": "Decide what the chip should do."
+      }
+    },
+    {
+      "id": "data-readout-hud",
+      "page": "data-readout-hud",
+      "name": "Data Readout HUD frame",
+      "summary": "Cyberpunk data readout frame with ESP32, WLED and Home Assistant.",
+      "status": "idea",
+      "updated": "2026-08-23",
+      "steps": [],
+      "writeup": {
+        "overview": "A cyberpunk style Data Readout HUD frame.",
+        "parts": "- ESP32 with WLED\n- Home Assistant integration\n- xTool P2S and Bambu P2S for fabrication"
+      }
+    },
+    {
+      "id": "dnd-space-campaign",
+      "page": "dnd-space-campaign",
+      "name": "D&D space campaign",
+      "summary": "Gritty space-faring campaign worldbuilding as Dungeon Master.",
+      "status": "building",
+      "updated": "2026-08-23",
+      "steps": [],
+      "writeup": {
+        "overview": "Dune, Mad Max and Waterworld tone. Megacorp villain Stratum. Notes managed in VS Code (formerly Obsidian).\n\nWorld so far:\n- KV-7: collapsed desert mining world where the party starts\n- Corrum: rare mineral with physiological effects on locals\n- Tide-ous: all-ocean salvage-punk world with cluster settlements and floating hubs\n- Verdoom: jungle world where gremlin-like apes drove Stratum out\n- The party escapes KV-7 on a salvaged Stratum ship"
+      }
+    },
+    {
+      "id": "dxr2-enclosure",
+      "page": "dxr2-enclosure",
+      "name": "DXR2 enclosure",
+      "summary": "3D-printed top and bottom shells for a Siemens DXR2 controller.",
+      "status": "building",
+      "updated": "2026-12-25",
+      "steps": [
+        {
+          "text": "Get the PCB to fit the bottom shell",
+          "done": true
+        },
+        {
+          "text": "Settle the shell design choices",
+          "done": true
+        },
+        {
+          "text": "Finish the bottom shell to match the official outside",
+          "done": false
+        },
+        {
+          "text": "Finish the top shell with vents, ports and LED/SVC holes",
+          "done": false
+        },
+        {
+          "text": "Print both and check the friction-lip fit",
+          "done": false
+        }
+      ],
+      "writeup": {
+        "overview": "Two printed shells based on the official Siemens DXR2.E12P model, without any text.",
+        "design": "- Bottom keeps its current inside, since the PCB fit the latest print, and matches the official outside\n- Top has vents, port openings and LED/SVC holes\n- Halves held together by a friction lip only",
+        "challenges": "- The motherboard did not fit an earlier version"
+      }
+    },
+    {
+      "id": "fume-extractor",
+      "page": "fume-extractor",
+      "name": "Fume extractor and fume box",
+      "summary": "Home Assistant fan control for the FC-2001A, plus a vented enclosure with airflow and VOC sensing.",
+      "status": "building",
+      "updated": "2026-12-24",
+      "steps": [
+        {
+          "text": "Measure stock control signals",
+          "done": true
+        },
+        {
+          "text": "Pick a Home Assistant capable controller",
+          "done": false
+        },
+        {
+          "text": "PWM control in ESPHome",
+          "done": false
+        },
+        {
+          "text": "Choose an inline fan and exhaust it outside",
+          "done": false
+        },
+        {
+          "text": "Add airflow or negative-pressure sensing",
+          "done": false
+        },
+        {
+          "text": "Add VOC and mmWave presence sensors",
+          "done": false
+        },
+        {
+          "text": "Install and test",
+          "done": false
+        }
+      ],
+      "writeup": {
+        "overview": "The stock board only offers low, medium and high. The goal is finer speed control from Home Assistant.",
+        "goals": "- Finer fan speed control than low, medium and high\n- Airflow or negative pressure drives the fan\n- Presence detection, probably with an mmWave sensor already on hand\n- VOC reading inside the box, as a reference\n- Exhaust to outside",
+        "parts": "- Fume extractor FC-2001A\n- Blower SB9733D2B, 24 V DC, 2.0 A, 3-wire (red/black/blue) with PWM input, no tach wire\n- Creality extra large zip-up enclosure (1000x500x1000)\n- Lidded Formlabs IPA washing station, goes inside the box\n- Considering an Adafruit SGP41 for VOC",
+        "design": "- Stock control signal measured at 2.7 V, 3.7 V and 5 V for the three modes",
+        "next": "Choose the controller board and the inline fan."
+      }
+    },
+    {
+      "id": "hexagon-led-panels",
+      "page": "hexagon-led-panels",
+      "name": "Hexagon LED panels",
+      "summary": "Snap-together hexagon LED panels with magnetic pogo-pin connectors.",
+      "status": "planning",
+      "updated": "2026-09-20",
+      "steps": [
+        {
+          "text": "Choose connector (magnetic pogo pins)",
+          "done": true
+        },
+        {
+          "text": "Finalize LEDs and voltage",
+          "done": false
+        },
+        {
+          "text": "Design the segment PCB",
+          "done": false
+        },
+        {
+          "text": "Prototype one hexagon",
+          "done": false
+        },
+        {
+          "text": "Snap-together test",
+          "done": false
+        }
+      ],
+      "writeup": {
+        "overview": "Modular hexagon panels for adjustable, bright general-purpose or workbench lighting. The previous version used wire connections between sections, which fell and broke.",
+        "design": "- Magnets for mechanical snap and alignment, pogo pins for electrical contact\n- 14 LEDs per segment x 6 segments = 84 LEDs per hexagon\n- Leaning toward SK6812WWA (dual white, no RGB) and 12 V\n- Each hexagon on its own power line, data and ground shared between hexes",
+        "next": "Finalize LEDs and voltage."
+      }
+    },
+    {
+      "id": "home-assistant",
+      "page": "home-assistant",
+      "name": "Home Assistant",
+      "summary": "Energy monitoring, automations and dashboards.",
+      "status": "building",
+      "updated": "2026-12-25",
+      "steps": [
+        {
+          "text": "Energy monitoring pipeline",
+          "done": true
+        },
+        {
+          "text": "Sunrise wake-up light automation",
+          "done": true
+        },
+        {
+          "text": "Set up Grafana",
+          "done": false
+        },
+        {
+          "text": "Decide on UniFi cameras with Frigate",
+          "done": false
+        }
+      ],
+      "writeup": {
+        "overview": "Home Assistant running as a VM in the homelab, covering energy, lighting, air quality and printer status.",
+        "design": "- Energy: Riemann sum to utility meter to template sensors to cost, with a lockable rate\n- Wake-up light has per-day weekend toggles\n- Tasmota plug tracks the Bambu printer\n- Coral TPU planned for Frigate",
+        "challenges": "- An earlier Grafana attempt never got the graphics looking right",
+        "next": "Set up Grafana."
+      }
+    },
+    {
+      "id": "homelab",
+      "page": "homelab",
+      "name": "Homelab",
+      "summary": "Proxmox, TrueNAS and UDM Pro SE network and storage.",
+      "status": "building",
+      "updated": "2026-12-13",
+      "steps": [
+        {
+          "text": "Tailscale on the UDM Pro SE",
+          "done": true
+        },
+        {
+          "text": "DDNS and SSL certificates",
+          "done": true
+        },
+        {
+          "text": "Split-horizon DNS",
+          "done": true
+        },
+        {
+          "text": "Import the TrueNAS pool into Proxmox",
+          "done": false
+        },
+        {
+          "text": "Find a fun use for the Alta Labs Route 10",
+          "done": false
+        }
+      ],
+      "writeup": {
+        "overview": "Home servers and networking built around Proxmox, TrueNAS SCALE and a UDM Pro SE.",
+        "parts": "- Proxmox host: Intel N150, 32 GB RAM, 500 GB NVMe boot drive\n- 3x 10 TB drives in RAIDZ1\n- Alta Labs Route 10 router, spare"
+      }
+    },
+    {
+      "id": "led-matrix-scoreboard",
+      "page": "led-matrix-scoreboard",
+      "name": "LED matrix scoreboard",
+      "summary": "64x32 RGB matrix showing sports scores, with a printed enclosure and wall mount.",
+      "status": "building",
+      "updated": "2026-12-19",
+      "steps": [
+        {
+          "text": "Get sports scores showing on the panel",
+          "done": true
+        },
+        {
+          "text": "Finish the cross-shaped bracket for two panels",
+          "done": false
+        },
+        {
+          "text": "Print it and check all 8 frame screws line up",
+          "done": false
+        },
+        {
+          "text": "Mount both panels on the wall",
+          "done": false
+        }
+      ],
+      "writeup": {
+        "overview": "A P3 64x32 RGB matrix that shows sports scores. The plan is two panels side by side on the wall.",
+        "parts": "- P3-6432-2121-16S-D1.0 panel, 5 V\n- Waveshare ESP32-S3-RGB-Matrix board",
+        "design": "- Cross-shaped printed bracket screwed to the wall, using all 8 frame screws plus stiffening supports\n- Frame 191.8 x 95.8 mm, holes at ±87 and ±39 mm from the panel center"
+      }
+    },
+    {
+      "id": "mechanical-seven-segment",
+      "page": "mechanical-seven-segment",
+      "name": "Mechanical seven-segment display",
+      "summary": "Servo-driven rack-and-pinion seven-segment display.",
+      "status": "building",
+      "updated": "2026-08-23",
+      "steps": [],
+      "writeup": {
+        "overview": "A seven-segment display where each segment is moved by a servo-driven rack and pinion.",
+        "parts": "- Servos with rack and pinion segments\n- PCA9685 PWM drivers\n- Adafruit ESP32 Feather V2 boards\n- NTP time sync"
+      }
+    },
+    {
+      "id": "nether-portal-led",
+      "page": "Nether Portal",
+      "name": "Nether Portal LED",
+      "summary": "WS2812B lit Nether Portal frame with FastLED animations.",
+      "status": "building",
+      "updated": "2026-08-23",
+      "steps": [],
+      "writeup": {
+        "overview": "103 WS2812B LEDs around a 3D-printed portal frame, animated with FastLED."
+      }
+    },
+    {
+      "id": "personal-website",
+      "page": "Website V3",
+      "name": "kevinolson.org",
+      "summary": "Astro site with a VS Code inspired look.",
+      "status": "building",
+      "updated": "2026-08-23",
+      "steps": [],
+      "writeup": {
+        "overview": "Personal website built with Astro in a VS Code inspired style, deployed through GitHub and Vercel.",
+        "parts": "- Astro\n- Vercel and GitHub\n- PowerShell scripts for project scaffolding and publishing\n- Vercel Blob storage for large 3D model files"
+      }
+    },
+    {
+      "id": "plasma-speaker",
+      "page": "plasma-speaker",
+      "name": "Plasma speaker",
+      "summary": "Singing arc that plays music, inspired by a Franzoli Electronics video.",
+      "status": "idea",
+      "updated": "2026-12-10",
+      "steps": [],
+      "writeup": {
+        "overview": "Wants to build a singing arc (plasma speaker), music made from an electric arc, after watching a Franzoli Electronics video.",
+        "next": "Research the design."
+      }
+    },
+    {
+      "id": "poe-esp32-pcb",
+      "page": "poe-esp32-pcb",
+      "name": "PoE+ ESP32 PCB",
+      "summary": "Custom PoE+ ESP32 board with W5500 Ethernet and selectable power rails.",
+      "status": "building",
+      "updated": "2026-08-23",
+      "steps": [
+        {
+          "text": "Choose parts and architecture",
+          "done": true
+        },
+        {
+          "text": "BOM review",
+          "done": true
+        },
+        {
+          "text": "Schematic and layout",
+          "done": false
+        },
+        {
+          "text": "Order boards",
+          "done": false
+        },
+        {
+          "text": "Bring-up and test",
+          "done": false
+        }
+      ],
+      "writeup": {
+        "overview": "A custom PoE+ powered ESP32 board with Ethernet.",
+        "parts": "- Silvertel Ag5712-LPB (12 V PoE+ PD module)\n- WIZnet W5500 SPI Ethernet\n- TPS54331DR buck converters, 12 V to 5 V to 3.3 V\n- QWIIC/STEMMA QT connector, full GPIO breakout, selectable 3.3/5/12 V rails\n- RJ45: Pulse J0011D21BNL or HanRun HR911105A\n- Bridge rectifiers (DF06M or MB4S x2), SMAJ58A TVS, about 470 uF 63-100 V bulk cap",
+        "design": "- W5500 chosen over the LAN8720A RMII for simplicity: no 50 MHz oscillator, standard SPI, integrated MAC, PHY and TCP/IP",
+        "challenges": "- DigiKey BOM review caught a critical capacitor voltage rating error"
+      }
+    },
+    {
+      "id": "prism-display",
+      "page": "prism-display",
+      "name": "Prism Display",
+      "summary": "ESP32 display that shows GIFs and JPEGs through a prism.",
+      "status": "building",
+      "updated": "2026-08-23",
+      "steps": [],
+      "writeup": {
+        "overview": "Shows GIF and JPEG images through a prism, with a web upload UI.",
+        "parts": "- ESP32-WROOM-32\n- ST7789 240x240 TFT\n- W25Q64 8 MB SPI flash",
+        "challenges": "- Moved to a raw SPI driver after issues with the SPIMemory library"
+      }
+    },
+    {
+      "id": "rubiks-cube-solver",
+      "page": "rubiks-cube-solver",
+      "name": "Rubik's cube solver robot",
+      "summary": "Raspberry Pi and FluidNC robot that scans, solves and turns a cube with 4 steppers.",
+      "status": "building",
+      "updated": "2026-12-13",
+      "steps": [
+        {
+          "text": "Pick hardware",
+          "done": true
+        },
+        {
+          "text": "Wire all 4 axes",
+          "done": true
+        },
+        {
+          "text": "Fix FluidNC A axis (no step pulses)",
+          "done": false
+        },
+        {
+          "text": "Test all motors",
+          "done": false
+        },
+        {
+          "text": "Redesign the flipper",
+          "done": false
+        },
+        {
+          "text": "Scanner: camera and color detection",
+          "done": false
+        },
+        {
+          "text": "Solver and move translation",
+          "done": false
+        },
+        {
+          "text": "Flask live camera view",
+          "done": false
+        }
+      ],
+      "writeup": {
+        "overview": "A robot that scans a Rubik's cube with a camera, solves it with a premade solver, and turns it with a turntable and flipper mechanism.",
+        "parts": "- Raspberry Pi 4B 8 GB with Pi camera and an LED ring above the cube\n- MKS DLC32 MAX (ESP32) running FluidNC, controlled over serial from the Pi\n- 4 NEMA 17 steppers with A4988 drivers: turntable, flipper, 2 squeezers",
+        "design": "- Turntable plus flipper design; the squeezers lock the top two rows so the turntable turns only the bottom layer\n- Premade solver, simplest move translation first, optimize later\n- Modular Python with dry-run mode, tests and a CLI, delivered in stages: motors, scanner, solver\n- Flask live view with a color overlay later",
+        "challenges": "- FluidNC A axis (GPIO 20 step, GPIO 19 dir on the DLC32 MAX) shows no pulses on the logic analyzer. The stock MKS firmware drives it fine, so the pin mapping is the suspect\n- The current flipper does not fully flip the cube; it needs a redesign",
+        "next": "Fix the A axis pin mapping, then test all motors."
+      }
+    },
+    {
+      "id": "side-gig",
+      "page": "side-gig",
+      "name": "3D-printed product side gig",
+      "summary": "Sell useful 3D-printed products with electronics inside, start and stop at will.",
+      "status": "idea",
+      "updated": "2026-11-22",
+      "steps": [],
+      "writeup": {
+        "overview": "A side gig for fun and a little extra money, with the freedom to start and stop whenever. Products should be useful (no throwaway toys), easy to print and manufacture, and have electronics inside.",
+        "next": "Decide on a first product."
+      }
+    },
+    {
+      "id": "wezterm-config",
+      "page": "wezterm-config",
+      "name": "WezTerm config",
+      "summary": "Portable, self-installing cross-platform WezTerm setup.",
+      "status": "building",
+      "updated": "2026-08-23",
+      "steps": [],
+      "writeup": {
+        "overview": "A cross-platform WezTerm terminal config hosted at wezterm.kevinolson.org, with installer scripts for Linux, macOS and Windows.",
+        "design": "- Lua config, Ctrl+A leader, tmux-style and browser-style shortcuts\n- JetBrains Mono, exploring color schemes beyond Dracula\n- Serial quick-connect (picocom picker) and SSH launch entries for TrueNAS, Proxmox and UDM\n- Active work on visuals: active pane highlight, color schemes, background gradients"
+      }
+    }
+  ]
+}

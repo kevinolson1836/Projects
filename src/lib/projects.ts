@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
+import { loadDashboard, stepProgress, writeupSections, type DashboardProject, type Step, type WriteupSection } from './dashboard';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECTS_ROOT = path.resolve(__dirname, '../../projects');
@@ -15,6 +16,38 @@ export interface Project {
   tags: string[];
   notes: string;
   models: string[];
+  /** The rest comes from the project dashboard, for projects published there. */
+  synced: boolean;
+  summary: string;
+  updated: string;
+  steps: Step[];
+  writeup: WriteupSection[];
+}
+
+const NOT_SYNCED = { synced: false, summary: '', updated: '', steps: [], writeup: [] };
+
+/** Dashboard status and write-up win; notes, models, tags and start date stay with the folder. */
+function applyDashboard(project: Project, d: DashboardProject): Project {
+  const progress = stepProgress(d);
+  return {
+    ...project,
+    status: d.status === 'done' ? 'completed' : d.status,
+    progress: progress === -1 ? project.progress : progress,
+    synced: true,
+    summary: d.summary,
+    updated: d.updated,
+    steps: d.steps,
+    writeup: writeupSections(d),
+  };
+}
+
+export function isActive(p: Project): boolean {
+  if (p.synced) return p.status === 'building' || p.status === 'testing';
+  return p.status === 'building' && p.progress > 0;
+}
+
+export function isCompleted(p: Project): boolean {
+  return p.synced ? p.status === 'completed' : p.progress === 100;
 }
 
 function getProjectDirs(): string[] {
@@ -62,7 +95,19 @@ export function loadProjects(): Project[] {
       tags: Array.isArray(data.tags) ? (data.tags as string[]) : [],
       notes,
       models,
+      ...NOT_SYNCED,
     });
+  }
+
+  // Published dashboard projects update a matching page, or get a new one.
+  for (const d of loadDashboard()) {
+    const i = projects.findIndex((p) => p.slug === d.page);
+    if (i >= 0) {
+      projects[i] = applyDashboard(projects[i], d);
+    } else {
+      const blank = { slug: d.page, title: d.name, status: '', progress: -1, started: '', tags: [], notes: '', models: [] };
+      projects.push(applyDashboard({ ...blank, ...NOT_SYNCED }, d));
+    }
   }
 
   return projects.sort((a, b) => a.title.localeCompare(b.title));
