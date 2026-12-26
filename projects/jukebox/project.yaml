@@ -5,7 +5,8 @@ progress: 90
 started: 2025-06-01
 summary: A 3D printed Minecraft jukebox that plays real songs when you put in an NFC music disc.
 featured: 2
-cover: 3d-render.jpg
+cover: jukebox.jpg
+cover_video: disc.mp4
 tags:
   - embedded
   - esp32

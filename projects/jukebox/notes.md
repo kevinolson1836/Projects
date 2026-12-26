@@ -47,3 +47,12 @@
 - made the other music disks from my 5 favorate songs, the next thing I want to do with this project is to make a chest that will store the extra music disc's. I have not designed my own hinge before so I think that will be a fun challage to learn how to make one, I have some general ideas on how I want to make one I think but until I get into CAD idk if it will work correctly. 
 
 -  The chest doesn't seem to hard to design, It would be nice if I can make it modular so it can ether be a single chest or a double chest, but that might add a lot to the complexity, I do have some ideas on how to do it but as before, idk until I get into CAD and start playing around
+
+
+## How it fits together
+
+- These are animated from my 3D models. At the top of the page a disc drops into the slot, and here is everything that's inside.
+
+![The jukebox coming apart: lid, four side panels, inner box, disc holder, battery and base](./exploded.mp4)
+
+- Orange is the part that holds the disc, gray is the inner box that everything mounts to, and blue is the battery in the base.

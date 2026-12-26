@@ -33,3 +33,10 @@
 - I was using the Teensy as the brains for the effects. I noramly use a ESP32 as the brains but for this project, i needed the extra horse power that the Teensy has. I needed the hardware support for the speed, This had to be as fast as possible so the lights would sync up correctly with the audio. I split the audio signal with out any delay directly into the speaker and into the Teensy.
 
 - I used FFT's to grab the patterns out of the audio signals and made some sort of "heart beat" out of it for the light to dance along with.
+
+
+## How it fits together
+
+- The video at the top is animated from the third version of my 3D model. From front to back it's the front plate, the 1.5 inch speaker, the see-through shell, the back, and a small box on the back. The shell goes from green to yellow to red, the same colors my code uses when the sound gets louder.
+
+[Speaker](./3d-models/speaker-assembled.glb)

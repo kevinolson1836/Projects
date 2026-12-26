@@ -29,6 +29,8 @@ export interface Project {
   featured: number;
   /** Address of the main picture, or empty. */
   cover: string;
+  /** Address of a video that plays over the cover on hover, or empty. */
+  coverVideo: string;
   /** The rest comes from the project dashboard, for projects published there. */
   synced: boolean;
   summary: string;
@@ -180,6 +182,7 @@ export function loadProjects(): Project[] {
       models,
       featured: Number(data.featured) || 0,
       cover: images.includes(data.cover as string) ? `/images/${encodeURIComponent(dir)}/${encodeURIComponent(data.cover as string)}` : '',
+      coverVideo: listFiles(path.join(IMAGES_ROOT, dir)).includes(data.cover_video as string) ? `/images/${encodeURIComponent(dir)}/${encodeURIComponent(data.cover_video as string)}` : '',
       ...NOT_SYNCED,
       summary: (data.summary as string) ?? '',
     });
@@ -192,7 +195,7 @@ export function loadProjects(): Project[] {
     if (i >= 0) {
       projects[i] = applyDashboard(projects[i], d);
     } else {
-      const blank = { slug: page, dir: '', title: d.name, status: '', progress: -1, started: '', tags: [], notes: '', images: [], models: [], featured: 0, cover: '' };
+      const blank = { slug: page, dir: '', title: d.name, status: '', progress: -1, started: '', tags: [], notes: '', images: [], models: [], featured: 0, cover: '', coverVideo: '' };
       projects.push(applyDashboard({ ...blank, ...NOT_SYNCED }, d));
     }
   }

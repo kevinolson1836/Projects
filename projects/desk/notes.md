@@ -24,3 +24,12 @@
 - I have also seen online peg boards and aluminum extrusion to hold things. The peg boards will hold all of my tools I might need for the protoyping and electronics. the aluminum extrusion will hold overhead lights and or a microphone or something along the lines of that. I have something like this in my head, just the top section not the bottom. 
 
 ![desk](https://www.minitecframing.com/application_pages/workstations/images/HEIGHT_ADJUSTABLE_WORKSTATION_WITH_DRAWERS_LRG.jpg)
+
+
+## The design so far
+
+- The video at the top is animated from my 3D model. The desk comes out to about 152 cm wide and 72 cm deep.
+
+- From the bottom up, the layers are: a bottom board, a frame around the edge, clear epoxy for the light to shine through (blue in the video), and the wood hexagons that sit in it. On top are the shelves and a stand for two monitors.
+
+[Desk](./3d-models/desk.glb)

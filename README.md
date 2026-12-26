@@ -45,9 +45,11 @@ projects/
     notes.md       # Markdown build log
 ```
 
-Two more `project.yaml` lines put a project in the home page's featured builds: `featured: 1` (its place) and `cover: photo.jpg` (a file in its `images` folder). `summary: One sentence.` sets the text shown on its card and page.
+Two more `project.yaml` lines put a project in the home page's featured builds: `featured: 1` (its place) and `cover: photo.jpg` (a file in its `images` folder). `summary: One sentence.` sets the text shown on its card and page. `cover_video: clip.mp4` (also in `images`) plays on the card while the mouse is over it, and opens the project's page unless the notes already show it.
 
 To show images side by side in `notes.md`, put them between `<div class="photo-grid">` and `</div>`, with a blank line after the first and before the last. Use `<div class="photo-grid tall">` for upright phone photos.
+
+Videos work the same way as images: put an `.mp4` in the `images` folder and write `![What it shows](./clip.mp4)`. They play on their own, looping without sound. Keep them short and small, a few MB at most.
 
 ### Dev log
 

@@ -12,6 +12,14 @@ marked.setOptions({
     breaks: true
 });
 
+function decode(name: string): string {
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name; // a plain % in the file name
+  }
+}
+
 const MODEL_EXT = /\.(stl|obj|glb|gltf|3mf|step|stp)$/i;
 
 /**
@@ -36,6 +44,9 @@ export function renderMarkdown(md: string, imageBaseUrl?: string, projectSlug?: 
           : href;
       const title = token.title ? ` title="${escapeAttr(token.title)}"` : '';
       const alt = escapeAttr(token.text ?? '');
+      if (/\.(mp4|webm)$/i.test(resolved)) {
+        return `<video src="${escapeAttr(resolved)}" aria-label="${alt}" controls autoplay muted loop playsinline preload="metadata"></video>`;
+      }
       return `<img src="${escapeAttr(resolved)}" alt="${alt}"${title}>`;
     };
   }
@@ -46,7 +57,8 @@ export function renderMarkdown(md: string, imageBaseUrl?: string, projectSlug?: 
       const isModel =
         (href.startsWith('3d-models/') || href === '3d-models') && MODEL_EXT.test(href);
       if (isModel) {
-        const filename = href.includes('/') ? href.replace(/^3d-models\/?/, '') : '';
+        // Links write spaces as %20, so undo that before the name is encoded again below.
+        const filename = href.includes('/') ? decode(href.replace(/^3d-models\/?/, '')) : '';
         if (!filename) return `<a href="${escapeAttr(token.href ?? '')}">${token.text}</a>`;
         const modelUrl = `/models/${escapeAttr(projectSlug)}/${encodeURIComponent(filename)}`;
         return `<div class="embed-3d" data-src="${escapeAttr(modelUrl)}" data-label="${escapeAttr(token.text ?? filename)}"></div>`;

@@ -18,9 +18,11 @@
 
 # Stop Light
 - { date: 2025-11-29, project: stop-light, estimated: true, text: Designed the connector for the stop light. }
+- { date: 2025-12-02, project: stop-light, text: "Animated the whole design in Fusion, coming apart and going back together." }
 - { date: 2025-12-05, project: stop-light, estimated: true, text: Joined the connector to the base plate and got the light body to version 10. }
 - { date: 2025-12-07, project: stop-light, estimated: true, text: Finished the top cover. }
-- { date: 2025-12-10, project: stop-light, estimated: true, text: Wrote the Python code that runs it. }
+- { date: 2025-12-10, project: stop-light, estimated: true, text: Wrote a Python script to test turning the lights on and off over WiFi. }
+- { date: 2025-12-23, project: stop-light, estimated: true, text: "Finished the controller code, with an automatic cycle and web page buttons." }
 
 # Topographic City
 - { date: 2025-12-11, project: topographic-city, estimated: true, text: Exported the city map as a 3D mesh and made a base for it. }
@@ -30,6 +32,7 @@
 - { date: 2025-12-17, project: cyclodial-drive, estimated: true, text: Finished the external case and the shaft mount. }
 - { date: 2025-12-21, project: cyclodial-drive, estimated: true, text: Tried several shaft sizes to get the fit right. }
 - { date: 2025-12-25, project: cyclodial-drive, estimated: true, text: Settled on the final shaft and gears. }
+- { date: 2026-07-18, project: cyclodial-drive, text: Exported an animation from Fusion of the gearbox coming apart. }
 
 # Custom Speaker
 - { date: 2026-01-03, project: custom-speaker, estimated: true, text: Made the first design with two drivers and LED strips. }
@@ -69,6 +72,7 @@
 - { date: 2026-12-25, project: website-v3, text: "Big update: project tracker, stats, 3D viewer for more file types, quick open and this dev log." }
 
 # Nether Portal
+- { date: 2026-04-22, project: nether-portal, estimated: true, text: "Got the portal model to version 44." }
 - { date: 2026-03-18, project: nether-portal, day: 1, estimated: true, text: Sketched the design around a 1 m LED strip. }
 - { date: 2026-03-19, project: nether-portal, day: 2, estimated: true, text: "Found the right filament, a galaxy purple, and ordered parts." }
 - { date: 2026-03-20, project: nether-portal, day: 3, estimated: true, text: Refined the model and hit a road block with the texture. }
@@ -76,6 +80,7 @@
 - { date: 2026-03-24, project: nether-portal, estimated: true, text: Wrote the first test code. }
 
 # Reflective Cube
+- { date: 2026-12-21, project: reflective-cube, estimated: true, text: "Started version 2 of the case." }
 - { date: 2026-03-27, project: reflective-cube, day: 1, estimated: true, text: Priced out the parts and bought them. }
 - { date: 2026-03-28, project: reflective-cube, day: 2, estimated: true, text: Modeled the case. }
 - { date: 2026-03-31, project: reflective-cube, day: 3, estimated: true, text: Went through many print revisions to get everything to fit. }
@@ -96,3 +101,31 @@
 - { date: 2026-12-24, project: fume-extractor, estimated: true, text: Measured the stock control signals. }
 - { date: 2026-12-25, project: dxr2-enclosure, estimated: true, text: Got the PCB to fit the bottom shell and settled the shell design. }
 - { date: 2026-12-25, project: home-assistant, estimated: true, text: Finished the energy monitoring and the sunrise wake-up light. }
+
+# Resin printer
+- { date: 2026-12-23, project: resin-printer, text: "Got the new resin printer running and cured a clear bust." }
+
+# Rubik's cube robot, seven-segment display and hexagon panels: dates from the Fusion files
+- { date: 2026-06-04, project: mechanical-seven-segment, estimated: true, text: "Drew the circuit board that goes inside each bar." }
+- { date: 2026-06-06, project: mechanical-seven-segment, estimated: true, text: "Laid out all four digits and the center divider." }
+- { date: 2026-09-26, project: mechanical-seven-segment, estimated: true, text: "Updated the bar, rack and base designs." }
+- { date: 2026-09-05, project: hexagon-led-panels, estimated: true, text: "Modeled the pogo pin connector." }
+- { date: 2026-09-09, project: hexagon-led-panels, estimated: true, text: "Got the circuit board layout to version 16." }
+- { date: 2026-09-26, project: hexagon-led-panels, estimated: true, text: "Put the light bar and corner piece together in one assembly." }
+- { date: 2026-11-23, project: rubiks-cube-solver, estimated: true, text: "Started the 3D design." }
+- { date: 2026-11-27, project: rubiks-cube-solver, estimated: true, text: "Added the camera and LED ring to the design files." }
+
+# Chase Tower, pen plotter, shulker box, lamp and other designs: dates from the Fusion files
+- { date: 2026-04-22, project: small-prints, estimated: true, text: "Finished the taller book holder." }
+- { date: 2026-04-30, project: challenge-coin, estimated: true, text: "Got the full coin design into a 3D model." }
+- { date: 2026-05-04, project: pen-plotter, estimated: true, text: "Put the pen holder, springs and mounting plate together in one design." }
+- { date: 2026-05-27, project: led-dimmer-ring, estimated: true, text: "Designed the knob that fits over the encoder." }
+- { date: 2026-05-27, project: small-prints, estimated: true, text: "Designed the soldering iron holder." }
+- { date: 2026-07-05, project: small-prints, estimated: true, text: "Designed the hat holder clip." }
+- { date: 2026-08-27, project: shulker-box, estimated: true, text: "Finished the 3D design, with the shulker inside." }
+- { date: 2026-08-27, project: futuristic-lamp, estimated: true, text: "Finished the 3D design in version 7." }
+- { date: 2026-11-04, project: chase-tower, estimated: true, text: "Started the tower and its base plate." }
+- { date: 2026-12-12, project: chase-tower, estimated: true, text: "Put the tower and the lettered base together." }
+
+# Website
+- { date: 2026-12-26, project: website-v3, text: "Added animations of my projects, made from their 3D models." }

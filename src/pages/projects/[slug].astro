@@ -44,6 +44,8 @@ const notesHtml = render(notes).replace(/<h([23])>\s*day\s*(\d+)\s*<\/h\1>/gi, (
 });
 const otherLog = log.filter((e) => !e.day);
 const related = relatedProjects(project, projects);
+// The cover video opens the page, unless the notes already show it.
+const heroVideo = project.coverVideo !== '' && !notesHtml.includes(project.coverVideo);
 const firstImage = notesHtml.match(/<img src="(\/[^"]+\.(?:png|jpe?g))"/i)?.[1];
 
 const startedText = formatDate(project.started);
@@ -76,7 +78,9 @@ if (images > 0) stats.push({ icon: 'image', label: 'Images', value: images });
 
   {project.summary && <p>{project.summary}</p>}
 
-  {project.cover && !notesHtml.includes(project.cover) && <img class="project-cover" src={project.cover} alt={project.title.trim()} />}
+  {heroVideo
+    ? <video src={project.coverVideo} poster={project.cover || undefined} aria-label={`${project.title.trim()}, animated`} controls autoplay muted loop playsinline />
+    : project.cover && !notesHtml.includes(project.cover) && <img class="project-cover" src={project.cover} alt={project.title.trim()} />}
 
   <h2>Stats</h2>
   <StatTiles stats={stats} compact />

@@ -11,3 +11,5 @@ tags:
   - raspberry pi
   - led
   - electronics
+cover: red.jpg
+summary: A 3D printed traffic light with lights on all four sides, controlled over WiFi.

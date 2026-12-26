@@ -1,0 +1,14 @@
+slug: rubiks-cube-solver
+title: Rubik's cube solver robot
+status: building
+progress: -1
+started: 2026-11-23
+cover: robot.jpg
+cover_video: turning.mp4
+tags:
+  - robotics
+  - stepper motor
+  - raspberry pi
+  - esp32
+  - fusion 360
+  - 3d printing

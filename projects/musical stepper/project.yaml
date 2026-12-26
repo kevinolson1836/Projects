@@ -3,6 +3,8 @@ title: Musical Stepper
 status: Completed
 progress: 100
 started: 2025-02-12
+cover: motors.jpg
+cover_video: motors.mp4
 tags:
   - music
   - stepper motor

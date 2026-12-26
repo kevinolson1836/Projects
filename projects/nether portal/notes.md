@@ -8,6 +8,17 @@
 -  [Minecraft Nether Portal LED Lamp (WLED Compatible)](https://makerworld.com/en/models/527032-minecraft-nether-portal-led-lamp-wled-compatible#profileId-444004)
 
 
+## The design
+
+- Both of these are animated from my 3D model. The glow copies the effects in my LED code: it slowly breathes, a brighter wave goes around the frame, and random spots sparkle.
+
+![The portal glowing purple, with a wave of light moving around the frame](./glow.mp4)
+
+![The portal coming apart into its shells, LED wall, light diffusers and texture covers](./exploded.mp4)
+
+- The white ring is the wall that holds the LED strip, and the light purple parts spread the light out. The texture is a separate layer on the front, back and sides.
+
+
 ## Day 1
 - sketched up the design to fit a 1m LED strip just like the above link
 - still a few things to sort out, I want to use USB-C to power it, I have some break out boards that I really like

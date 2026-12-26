@@ -5,7 +5,8 @@ progress: 100
 started: 2024-12-10
 summary: A 3D printed gearbox with two offset cycloidal gears, inspired by a James Bruton robot dog.
 featured: 3
-cover: 3d-render.jpg
+cover: gears.jpg
+cover_video: gears-turning.mp4
 tags:
   - mechanical
   - drive

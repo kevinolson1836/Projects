@@ -14,6 +14,8 @@ This is the Adafruit Feather V2 version. The sensors plug into each other in a c
 
 The box has a base and a lid, held together with four screws that go into threaded brass inserts. All four sides are vented so room air can reach the sensors.
 
+![The lid lifting off and each board rising out of the case](./exploded.mp4)
+
 <div class="photo-grid">
 
 ![3D model of the closed enclosure](./cad-closed.png)

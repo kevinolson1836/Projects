@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const projectsDir = path.join(root, 'projects');
 const outDir = path.join(root, 'public', 'images');
 
-const imageExt = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg'];
+const imageExt = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.mp4', '.webm'];
 
 if (!fs.existsSync(projectsDir)) {
   process.exit(0);

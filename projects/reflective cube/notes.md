@@ -23,3 +23,8 @@ shocker, prints did not line up multiple time and took many revisions to make th
 
 ## Day 4
 Breadboarded the stuff to make sure my ideas really does work
+
+
+## Version 2 of the case
+
+- The video at the top is animated from my 3D model. From top to bottom it's the display, the ESP32, a perf board and the case. The glass cube isn't in the model, it goes on top of the display.

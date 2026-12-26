@@ -14,6 +14,15 @@
 ![the PCB](Renderred.png)
 
 
+# How it was meant to work
+
+- The video at the top is an animation of the idea, made from my 3D models. You put a piece on a square, and the squares it can move to light up. The knight and the colors are just for show.
+
+![One square coming apart: a printed cover, the PCB with 4 LEDs and a magnetic sensor, and a printed frame](./square.mp4)
+
+- Each square is a printed frame, one of my PCBs and a cover on top. The sensor in the middle of the PCB detects the piece, and the 4 LEDs light up the square. A full board is 64 of these.
+
+
 # Blockers
 
 - I managed to get pretty far, I spent many hours hand assembling and soldering all the componets on each PCB, in V4 (if i get inspired again) I will defiantly find a better way to do this, I will most likely have the PCB fab assemble them. 

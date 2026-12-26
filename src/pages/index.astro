@@ -80,6 +80,7 @@ const featured = projects.filter((p) => p.featured > 0 && p.cover).sort((a, b) =
           <li>
             <a href={`/projects/${p.slug}`}>
               <img src={p.cover} alt="" loading="lazy" />
+              {p.coverVideo && <video src={p.coverVideo} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />}
               <strong>{p.title}</strong>
               <span class="tracker-stage"><Icon name={stageOf(p)} size={14} />{stageOf(p)}</span>
               <span class="featured-text">{describe(p)}</span>
@@ -165,3 +166,21 @@ const featured = projects.filter((p) => p.featured > 0 && p.cover).sort((a, b) =
     Looking for something else? The <a href="/tracker">project tracker</a> has every project, including ideas and paused ones.
   </p>
 </EditorLayout>
+
+<script>
+  // Featured cards with a video play it while the mouse or keyboard focus is on them.
+  document.querySelectorAll<HTMLVideoElement>('.featured-list video').forEach((video) => {
+    const card = video.closest('a')!;
+    const play = () => { video.play().catch(() => {}); };
+    const stop = () => {
+      if (card.matches(':hover, :focus-visible')) return;
+      video.pause();
+      video.classList.remove('playing');
+    };
+    video.addEventListener('playing', () => video.classList.add('playing'));
+    card.addEventListener('mouseenter', play);
+    card.addEventListener('focus', play);
+    card.addEventListener('mouseleave', stop);
+    card.addEventListener('blur', stop);
+  });
+</script>

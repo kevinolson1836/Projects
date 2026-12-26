@@ -31,6 +31,40 @@
 
 - given that this was my very first time making this I started desinging things in the wrong order. I just came up with numbers on the spot, I should have found some hardware that I liked and fit what had in mind. the body did not really matter beacuse it was 3D printed, filament was cheap enough it did not really matter. The bearings is what killed me.
 
+## How mine fits together
+
+- Here is my design with both gears turning. This is animated from my 3D model, not a video of the printed one.
+
+![Both green gears wobbling around inside the ring of rollers while the five pins in the middle slowly turn](./gears-turning.mp4)
+
+- Each gear has 12 lobes and there are 13 rollers around the outside. Every time the gears wobble around once, they only turn by one lobe. So it takes 12 wobbles to get one full turn out of the pins in the middle, which makes it a 12:1 gearbox.
+
+- The two gears sit 5 mm off center in opposite directions, so they balance each other out.
+
+![The gearbox coming apart into its layers and going back together](./exploded.mp4)
+
+- White is the case, yellow is the rods and spacers, blue is the bearings, green is the two gears, and red is the shaft mount with the five pins.
+
+- What goes into it:
+  - 2 cycloidal gears, 10 mm thick
+  - 36 bearings, 17 mm wide with a 6 mm hole
+  - 36 spacers that are 2 mm thick, and 18 that are 4 mm thick
+  - 1 external case, 180 mm across
+  - 1 shaft mount
+
+- Here is the whole thing in 3D. Drag to turn it, scroll to zoom.
+
+[Full gearbox](./3d-models/gearbox-assembled.glb)
+
+- And the main printed parts:
+
+[Gear](./3d-models/gear.3mf)
+
+[External case](./3d-models/external-case.3mf)
+
+[Shaft mount](./3d-models/shaft-mount.3mf)
+
+
 ## Implimation hell
 
 - Just like every enginer has said "it works in CAD" I thought I would just need to print off a few things and id be done! but nope, its never that easy.
