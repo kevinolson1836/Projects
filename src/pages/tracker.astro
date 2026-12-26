@@ -1,6 +1,9 @@
 ---
+import Icon from '../components/Icon.astro';
+import StatTiles, { type Stat } from '../components/StatTiles.astro';
 import EditorLayout from '../layouts/EditorLayout.astro';
-import { describe, loadProjects, stageOf, STAGES } from '../lib/projects';
+import { averageProgress, formatDate, imageCount, modelCount, percent, stepsDone } from '../lib/stats';
+import { describe, isActive, isCompleted, loadProjects, stageOf, STAGES } from '../lib/projects';
 
 const projects = loadProjects();
 const projectList = projects.map((p) => ({ slug: p.slug, title: p.title }));
@@ -10,13 +13,25 @@ const cards = projects
     ...p,
     stage: stageOf(p),
     blurb: p.summary || (p.notes.trim() ? describe(p) : ''),
-    done: p.steps.filter((s) => s.done).length,
+    done: stepsDone(p),
+    modelFiles: modelCount(p),
+    imageFiles: imageCount(p),
     next: p.steps.find((s) => !s.done)?.text,
   }))
   .sort((a, b) => b.updated.localeCompare(a.updated));
 const filters = STAGES
   .map((stage) => ({ stage, count: cards.filter((c) => c.stage === stage).length }))
   .filter((f) => f.count > 0);
+
+const average = averageProgress(projects);
+const done = cards.reduce((total, c) => total + c.done, 0);
+const planned = cards.reduce((total, c) => total + c.steps.length, 0);
+const stats: Stat[] = [
+  { icon: 'building', label: 'Active', value: projects.filter(isActive).length, note: `of ${projects.length}`, bar: percent(projects.filter(isActive).length, projects.length) },
+  { icon: 'done', label: 'Completed', value: projects.filter(isCompleted).length, note: `of ${projects.length}`, bar: percent(projects.filter(isCompleted).length, projects.length) },
+  { icon: 'chart', label: 'Average progress', value: `${average}%`, note: 'active', bar: average },
+  { icon: 'checklist', label: 'Steps done', value: done, note: `of ${planned}`, bar: percent(done, planned) },
+];
 ---
 
 <EditorLayout
@@ -27,11 +42,13 @@ const filters = STAGES
 >
   <h1>Project tracker</h1>
 
+  <StatTiles stats={stats} compact />
+
   <input class="tracker-search" id="tracker-search" type="search" placeholder="Search projects" aria-label="Search projects" />
   <div class="tracker-filters" id="tracker-filters">
     <button type="button" class="tracker-filter" data-filter="" aria-pressed="true">All {cards.length}</button>
     {filters.map((f) => (
-      <button type="button" class="tracker-filter" data-filter={f.stage} aria-pressed="false">{f.stage} {f.count}</button>
+      <button type="button" class="tracker-filter" data-filter={f.stage} aria-pressed="false"><Icon name={f.stage} size={14} />{f.stage} {f.count}</button>
     ))}
   </div>
   <p class="tracker-count" id="tracker-count" role="status">{cards.length} projects</p>
@@ -40,7 +57,7 @@ const filters = STAGES
     <article class="tracker-card" data-stage={c.stage} data-search={[c.title, c.blurb, ...c.tags].join(' ').toLowerCase()}>
       <div class="tracker-card-top">
         <h2><a href={`/projects/${c.slug}`}>{c.title}</a></h2>
-        <span class="tracker-stage">{c.stage}</span>
+        <span class="tracker-stage"><Icon name={c.stage} />{c.stage}</span>
       </div>
       {c.blurb && <p>{c.blurb}</p>}
       {c.progress >= 0 && c.stage !== 'done' && (
@@ -49,7 +66,7 @@ const filters = STAGES
           <span>{c.progress}%</span>
         </div>
       )}
-      {c.next && <p><strong>Next:</strong> {c.next} <span class="project-meta">({c.done} of {c.steps.length} done)</span></p>}
+      {c.next && <p><strong>Next:</strong> {c.next}</p>}
       {c.steps.length > 0 && (
         <details>
           <summary>Steps</summary>
@@ -63,7 +80,14 @@ const filters = STAGES
           </ul>
         </details>
       )}
-      {c.updated && <p class="project-meta">Updated {c.updated}</p>}
+      {(c.steps.length > 0 || c.modelFiles > 0 || c.imageFiles > 0 || c.updated) && (
+        <ul class="card-stats">
+          {c.steps.length > 0 && <li><Icon name="checklist" size={14} />{c.done} of {c.steps.length} steps</li>}
+          {c.modelFiles > 0 && <li><Icon name="cube" size={14} />{c.modelFiles} 3D model{c.modelFiles === 1 ? '' : 's'}</li>}
+          {c.imageFiles > 0 && <li><Icon name="image" size={14} />{c.imageFiles} image{c.imageFiles === 1 ? '' : 's'}</li>}
+          {c.updated && <li><Icon name="calendar" size={14} />Updated {formatDate(c.updated)}</li>}
+        </ul>
+      )}
     </article>
   ))}
 </EditorLayout>
@@ -94,6 +118,11 @@ const filters = STAGES
       apply();
     });
   }
-  // The browser may restore typed text on back or reload.
+  // Tags link here with a search filled in.
+  const query = new URLSearchParams(window.location.search).get('q');
+  if (query) search.value = query;
+  // The browser may also restore typed text on back or reload.
   apply();
+  // Ctrl+Shift+F on another page leads here.
+  if (window.location.hash === '#search') search.focus();
 </script>

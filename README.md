@@ -33,6 +33,7 @@ Output in `dist/`.
 
 - **Home** (`/`) – intro, stats, active and completed projects
 - **Project tracker** (`/tracker`) – every project with search, stage filters, progress and steps
+- **Dev log** (`/devlog`) – dated entries from every project, newest first
 - **Project pages** (`/projects/[slug]`) – build logs (Markdown) with code highlighting
 
 Add projects by creating folders under `projects/`:
@@ -44,12 +45,26 @@ projects/
     notes.md       # Markdown build log
 ```
 
+Two more `project.yaml` lines put a project in the home page's featured builds: `featured: 1` (its place) and `cover: photo.jpg` (a file in its `images` folder). `summary: One sentence.` sets the text shown on its card and page.
+
+To show images side by side in `notes.md`, put them between `<div class="photo-grid">` and `</div>`, with a blank line after the first and before the last. Use `<div class="photo-grid tall">` for upright phone photos.
+
+### Dev log
+
+Add entries to `projects/devlog.yaml`: a date, the project's address and what you did. With `day: 3`, the date also shows next to the "Day 3" heading in that project's notes. `estimated: true` puts a ~ in front of the date.
+
+### Keyboard shortcuts
+
+`Ctrl+P` opens any page, image or model by name, and `F1` lists every command with its shortcut. They are set in `src/scripts/quick-open.ts`.
+
 ### Projects from the dashboard
 
 The project dashboard in Claude also feeds the site. Every project is included unless **On website** is switched off there. They are saved to `dashboard/projects.json`, and the build turns each one into a page:
 
 - If its page matches a folder's `slug`, the dashboard's status, steps and write-up are added to that page. `notes.md`, images and models stay as they are.
 - Otherwise it gets a new page at `/projects/{id}`. Add a folder with the same `slug` later to give it notes, images and models.
+
+Tags for dashboard projects without a folder go in `dashboard/tags.json`, by project id. Projects with a folder keep theirs in `project.yaml`.
 
 `dashboard/projects.json` is generated, so make edits in the dashboard. To refresh it from an export: `node scripts/sync-dashboard.js export.jsonl`. Private projects and notes are left out.
 

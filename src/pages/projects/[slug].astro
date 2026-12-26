@@ -1,6 +1,11 @@
 ---
+import StatTiles, { type Stat } from '../../components/StatTiles.astro';
 import EditorLayout from '../../layouts/EditorLayout.astro';
-import { describe, loadProjects } from '../../lib/projects';
+import Icon from '../../components/Icon.astro';
+import LogList from '../../components/LogList.astro';
+import { loadDevlog } from '../../lib/devlog';
+import { describe, loadProjects, relatedProjects, stageOf } from '../../lib/projects';
+import { formatDate, imageCount, modelCount, percent, stepsDone } from '../../lib/stats';
 import { renderMarkdown } from '../../lib/markdown';
 import ModelViewerInit from '../../components/ModelViewerInit.astro';
 
@@ -29,24 +34,40 @@ function notesBody(md: string): string {
     : text.replace(/^# /gm, '## ');
 }
 const notes = notesBody(project.notes);
-const notesHtml = render(notes);
+const log = loadDevlog().filter((e) => e.slug === project.slug);
+// "Day 3" headings get their date from the dev log.
+const notesHtml = render(notes).replace(/<h([23])>\s*day\s*(\d+)\s*<\/h\1>/gi, (heading, level, day) => {
+  const entry = log.find((e) => e.day === Number(day));
+  return entry
+    ? `<h${level} id="day-${day}">Day ${day} <time class="day-date" datetime="${entry.date}"${entry.estimated ? ' title="Estimated date"' : ''}>${entry.dateText}</time></h${level}>`
+    : heading;
+});
+const otherLog = log.filter((e) => !e.day);
+const related = relatedProjects(project, projects);
 const firstImage = notesHtml.match(/<img src="(\/[^"]+\.(?:png|jpe?g))"/i)?.[1];
 
-// YAML dates arrive as Date objects.
-const started = new Date(project.started);
-const startedText = project.started && !Number.isNaN(started.getTime())
-  ? started.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
-  : '';
-const updatedText = project.updated
-  ? new Date(project.updated).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
-  : '';
+const startedText = formatDate(project.started);
+const updatedText = formatDate(project.updated);
 const progress = Number(project.progress);
+const done = stepsDone(project);
+const models = modelCount(project);
+const images = imageCount(project);
+
+const stats: Stat[] = [
+  { icon: stageOf(project), label: 'Status', value: project.status.charAt(0).toUpperCase() + project.status.slice(1) },
+];
+if (progress >= 0) stats.push({ icon: 'chart', label: 'Progress', value: `${progress}%`, bar: progress });
+if (project.steps.length > 0) stats.push({ icon: 'checklist', label: 'Steps done', value: done, note: `of ${project.steps.length}`, bar: percent(done, project.steps.length) });
+if (startedText) stats.push({ icon: 'calendar', label: 'Started', value: startedText });
+if (updatedText) stats.push({ icon: 'planning', label: 'Updated', value: updatedText });
+if (models > 0) stats.push({ icon: 'cube', label: '3D model files', value: models });
+if (images > 0) stats.push({ icon: 'image', label: 'Images', value: images });
 ---
 
 <EditorLayout
   title={project.title}
   description={describe(project)}
-  image={firstImage}
+  image={firstImage ?? (project.cover || undefined)}
   currentTab={`${project.slug}.md`}
   projects={projectList}
   currentSlug={project.slug}
@@ -55,18 +76,14 @@ const progress = Number(project.progress);
 
   {project.summary && <p>{project.summary}</p>}
 
+  {project.cover && !notesHtml.includes(project.cover) && <img class="project-cover" src={project.cover} alt={project.title.trim()} />}
+
   <h2>Stats</h2>
-  <div class="stats-grid">
-    <p><strong>Status:</strong> {project.status}</p>
-    {startedText && <p><strong>Started:</strong> {startedText}</p>}
-    {updatedText && <p><strong>Updated:</strong> {updatedText}</p>}
-    {project.tags.length > 0 && <p><strong>Tags:</strong> {project.tags.join(', ')}</p>}
-    {progress >= 0 && <p><strong>Progress:</strong> {progress}%</p>}
-  </div>
-  {progress >= 0 && (
-    <div class="progress-bar">
-      <div class="progress-track"><div class="progress-fill" style={`width: ${progress}%`} /></div>
-    </div>
+  <StatTiles stats={stats} compact />
+  {project.tags.length > 0 && (
+    <ul class="tag-list" aria-label="Tags">
+      {project.tags.map((tag) => <li><a href={`/tracker?q=${encodeURIComponent(tag)}`}>{tag}</a></li>)}
+    </ul>
   )}
 
   {project.steps.length > 0 && (
@@ -94,6 +111,30 @@ const progress = Number(project.progress);
     <Fragment>
       {!notes.startsWith('#') && <h2>Notes</h2>}
       <Fragment set:html={notesHtml} />
+    </Fragment>
+  )}
+
+  {otherLog.length > 0 && (
+    <Fragment>
+      <h2>Dev log</h2>
+      <LogList entries={otherLog} hideProject />
+    </Fragment>
+  )}
+
+  {related.length > 0 && (
+    <Fragment>
+      <h2>Related projects</h2>
+      <ul class="related-list">
+        {related.map(({ project: p, shared }) => (
+          <li>
+            <a href={`/projects/${p.slug}`}>
+              <strong>{p.title}</strong>
+              <span class="tracker-stage"><Icon name={stageOf(p)} size={14} />{stageOf(p)}</span>
+              <span class="project-meta">{shared.slice(0, 3).join(', ')}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </Fragment>
   )}
 

@@ -4,6 +4,7 @@ import 'highlight.js/styles/github-dark.css';
 import ActivityBar from '../components/ActivityBar.astro';
 import Sidebar from '../components/Sidebar.astro';
 import Tabs from '../components/Tabs.astro';
+import QuickOpen from '../components/QuickOpen.astro';
 import StatusBar from '../components/StatusBar.astro';
 import Analytics from '@vercel/analytics/astro'
 
@@ -60,9 +61,9 @@ const projects = allProjects.filter((p: { slug: string; title: string }) => p.sl
         <Tabs currentTab={currentTab} />
         <div class="editor-content background-swirl" >
           <div class="editor-content-inner">
-            <slot />
-
-            <div class="spacer"></div>
+            <div class="page-body">
+              <slot />
+            </div>
 
             <footer class="project-footer">
               <a href="https://www.linkedin.com/in/kevin-olson12/" target="_blank" rel="noopener noreferrer" class="footer-link">
@@ -95,6 +96,7 @@ const projects = allProjects.filter((p: { slug: string; title: string }) => p.sl
         <StatusBar currentTab={currentTab} />
       </main>
     </div>
+    <QuickOpen />
     <script>
       import { handleMissing } from '../scripts/missing-images';
 

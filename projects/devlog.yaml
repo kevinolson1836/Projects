@@ -1,0 +1,98 @@
+# The dev log. Add an entry anywhere in this list; the site sorts it by date.
+#
+#   - date: 2026-12-25
+#     project: jukebox          # the project's address: /projects/jukebox
+#     text: What you did.
+#
+# Optional:
+#   day: 3            puts the date next to "Day 3" in that project's notes
+#   estimated: true   shows the date with a ~ in front. Delete the line once the date is right.
+#
+# Estimated dates come from file dates, dates saved inside 3MF files, git history and the dashboard.
+
+# Modular RGB Chessboard
+- { date: 2023-08-15, project: chessboard, estimated: true, text: Finished the PCB layout and rendered the board. }
+- { date: 2023-08-23, project: chessboard, estimated: true, text: Designed the printed frames that hold the squares together. }
+- { date: 2023-09-24, project: chessboard, estimated: true, text: Wrote test code for the LEDs and hall effect sensors. }
+- { date: 2023-11-10, project: chessboard, estimated: true, text: Designed holders for the MCP boards. }
+
+# Stop Light
+- { date: 2025-11-29, project: stop-light, estimated: true, text: Designed the connector for the stop light. }
+- { date: 2025-12-05, project: stop-light, estimated: true, text: Joined the connector to the base plate and got the light body to version 10. }
+- { date: 2025-12-07, project: stop-light, estimated: true, text: Finished the top cover. }
+- { date: 2025-12-10, project: stop-light, estimated: true, text: Wrote the Python code that runs it. }
+
+# Topographic City
+- { date: 2025-12-11, project: topographic-city, estimated: true, text: Exported the city map as a 3D mesh and made a base for it. }
+
+# Cyclodial Drive
+- { date: 2025-12-14, project: cyclodial-drive, estimated: true, text: "Printed the first test parts: bearing, connector, case and main gear." }
+- { date: 2025-12-17, project: cyclodial-drive, estimated: true, text: Finished the external case and the shaft mount. }
+- { date: 2025-12-21, project: cyclodial-drive, estimated: true, text: Tried several shaft sizes to get the fit right. }
+- { date: 2025-12-25, project: cyclodial-drive, estimated: true, text: Settled on the final shaft and gears. }
+
+# Custom Speaker
+- { date: 2026-01-03, project: custom-speaker, estimated: true, text: Made the first design with two drivers and LED strips. }
+- { date: 2026-01-11, project: custom-speaker, estimated: true, text: Finished the shell. }
+- { date: 2026-01-18, project: custom-speaker, estimated: true, text: Finished the top. }
+
+# Hexagon Lights
+- { date: 2026-01-25, project: hexagon-lights, estimated: true, text: Test fitted the PCB. }
+- { date: 2026-01-31, project: hexagon-lights, estimated: true, text: "Finished the printed parts: top, back cover and wall mount." }
+
+# Desk
+- { date: 2026-02-01, project: desk, estimated: true, text: Modeled the shelves and stands. }
+
+# Mousepad
+- { date: 2026-02-01, project: mousepad, estimated: true, text: Worked on the artwork. }
+
+# Musical Stepper
+- { date: 2026-02-15, project: musical-stepper, estimated: true, text: Test fitted the first enclosure design. }
+- { date: 2026-02-21, project: musical-stepper, estimated: true, text: Started on the code. }
+- { date: 2026-02-27, project: musical-stepper, estimated: true, text: Combined the enclosure into one print. }
+- { date: 2026-02-28, project: musical-stepper, estimated: true, text: Rewrote the code as version 2. }
+
+# Jukebox
+- { date: 2025-06-01, project: jukebox, day: 1, estimated: true, text: Found a Minecraft jukebox design and had the idea to make it play real music. }
+- { date: 2026-02-14, project: jukebox, day: 2, estimated: true, text: Picked the hardware after the first audio board did not work out. }
+- { date: 2026-02-21, project: jukebox, day: 3, estimated: true, text: Spent far too many hours on the first design in Fusion 360. }
+- { date: 2026-03-01, project: jukebox, day: 4, estimated: true, text: Came up with a better way to design it. }
+- { date: 2026-03-07, project: jukebox, day: 5, estimated: true, text: Printed and assembled everything, and breadboarded the electronics. }
+- { date: 2026-03-11, project: jukebox, day: 6, estimated: true, text: Soldered it together. It all works! }
+- { date: 2026-03-14, project: jukebox, day: 7, estimated: true, text: Updated the base to fit the battery better. }
+- { date: 2026-03-15, project: jukebox, day: 8, estimated: true, text: Remade the base so the battery is easier to replace, and made the lid bigger. }
+- { date: 2026-03-17, project: jukebox, day: 9, estimated: true, text: Made discs for 5 favorite songs and started planning a chest to store them. }
+
+# Website V3
+- { date: 2026-03-11, project: website-v3, day: 1, text: Built the groundwork for this site. }
+- { date: 2026-03-13, project: website-v3, day: 2, estimated: true, text: Added images and 3D models. }
+- { date: 2026-12-25, project: website-v3, text: "Big update: project tracker, stats, 3D viewer for more file types, quick open and this dev log." }
+
+# Nether Portal
+- { date: 2026-03-18, project: nether-portal, day: 1, estimated: true, text: Sketched the design around a 1 m LED strip. }
+- { date: 2026-03-19, project: nether-portal, day: 2, estimated: true, text: "Found the right filament, a galaxy purple, and ordered parts." }
+- { date: 2026-03-20, project: nether-portal, day: 3, estimated: true, text: Refined the model and hit a road block with the texture. }
+- { date: 2026-03-21, project: nether-portal, day: 4, estimated: true, text: Settled on pegs and a cover to give the portal its texture. }
+- { date: 2026-03-24, project: nether-portal, estimated: true, text: Wrote the first test code. }
+
+# Reflective Cube
+- { date: 2026-03-27, project: reflective-cube, day: 1, estimated: true, text: Priced out the parts and bought them. }
+- { date: 2026-03-28, project: reflective-cube, day: 2, estimated: true, text: Modeled the case. }
+- { date: 2026-03-31, project: reflective-cube, day: 3, estimated: true, text: Went through many print revisions to get everything to fit. }
+- { date: 2026-04-02, project: reflective-cube, day: 4, estimated: true, text: Breadboarded the parts to prove the idea works. }
+
+# Networking and WezTerm
+- { date: 2026-07-31, project: networking, text: Started writing up the move to UniFi gear. }
+- { date: 2026-08-20, project: wezterm-config, text: Put the config online at wezterm.kevinolson.org. }
+
+# From the dashboard: the steps are done, the dates are when each project was last updated
+- { date: 2026-08-23, project: poe-esp32-pcb, estimated: true, text: Chose the parts and reviewed the BOM. }
+- { date: 2026-09-20, project: hexagon-led-panels, estimated: true, text: Chose magnetic pogo pins as the connector. }
+- { date: 2026-11-22, project: air-quality-sensor, text: "Finished the enclosure drawing, with the sensors and boards picked out." }
+- { date: 2026-11-26, project: battery-monitor, estimated: true, text: Chose the board and the approach. }
+- { date: 2026-12-13, project: homelab, estimated: true, text: "Got Tailscale, DDNS, SSL certificates and split-horizon DNS working." }
+- { date: 2026-12-13, project: rubiks-cube-solver, estimated: true, text: Picked the hardware and wired all 4 axes. }
+- { date: 2026-12-19, project: led-matrix-scoreboard, estimated: true, text: Got sports scores showing on the panel. }
+- { date: 2026-12-24, project: fume-extractor, estimated: true, text: Measured the stock control signals. }
+- { date: 2026-12-25, project: dxr2-enclosure, estimated: true, text: Got the PCB to fit the bottom shell and settled the shell design. }
+- { date: 2026-12-25, project: home-assistant, estimated: true, text: Finished the energy monitoring and the sunrise wake-up light. }

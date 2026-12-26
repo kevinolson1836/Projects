@@ -1,0 +1,23 @@
+---
+import type { LogEntry } from '../lib/devlog';
+
+interface Props {
+  entries: LogEntry[];
+  /** Leaves out the project name, for lists on the project's own page. */
+  hideProject?: boolean;
+}
+
+const { entries, hideProject = false } = Astro.props;
+---
+
+<ul class="log-list">
+  {entries.map((e) => (
+    <li>
+      <time datetime={e.date} title={e.estimated ? 'Estimated date' : undefined}>{e.dateText}</time>
+      <div>
+        {!hideProject && <a href={e.href}>{e.title}</a>}
+        <span>{e.text}</span>
+      </div>
+    </li>
+  ))}
+</ul>

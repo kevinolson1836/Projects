@@ -1,7 +1,12 @@
 ---
 import EditorLayout from '../layouts/EditorLayout.astro';
+import Icon from '../components/Icon.astro';
+import StatTiles, { type Stat } from '../components/StatTiles.astro';
+import LogList from '../components/LogList.astro';
+import { loadDevlog } from '../lib/devlog';
 import Logo from '../components/Logo.astro';
-import { isActive, isCompleted, loadProjects, stageOf, type Project } from '../lib/projects';
+import { averageProgress, imageCount, modelCount, percent, stepsDone } from '../lib/stats';
+import { describe, hasPcbFiles, isActive, isCompleted, loadProjects, stageOf, STAGES, type Project } from '../lib/projects';
 
 const projects = loadProjects();
 const projectList = projects.map((p) => ({ slug: p.slug, title: p.title }));
@@ -11,12 +16,45 @@ const hasTag = (p: Project, tag: RegExp) => p.tags.some((t) => tag.test(String(t
 const textOf = (p: Project) => [p.title, p.summary, ...p.writeup.filter((s) => s.heading.startsWith('Parts')).map((s) => s.body)].join(' ');
 const isBuilt = (p: Project) => !['idea', 'planning'].includes(stageOf(p));
 
-const totalProjects = projects.length;
-const esp32Builds = projects.filter((p) => isBuilt(p) && (hasTag(p, /^(embedded|esp32)/i) || /esp32/i.test(textOf(p)))).length;
-const pcbsDesigned = projects.filter((p) => hasTag(p, /^pcb$/i)).length;
-const Prints = projects.filter((p) => hasTag(p, /^3d print/i)).length;
 const activeProjects = projects.filter(isActive);
 const CompletedProjects = projects.filter(isCompleted);
+
+const count = (test: (p: Project) => boolean) => projects.filter(test).length;
+const sum = (value: (p: Project) => number) => projects.reduce((total, p) => total + value(p), 0);
+
+const average = averageProgress(projects);
+const done = sum(stepsDone);
+const planned = sum((p) => p.steps.length);
+const startDates = projects.map((p) => new Date(p.started)).filter((d) => !Number.isNaN(d.getTime()));
+const firstStart = startDates.length ? new Date(Math.min(...startDates.map(Number))) : null;
+
+const stats: Stat[] = [
+  { icon: 'folder', label: 'Projects', value: projects.length },
+  { icon: 'building', label: 'Active', value: activeProjects.length },
+  { icon: 'done', label: 'Completed', value: CompletedProjects.length, note: `of ${projects.length}` },
+  { icon: 'next', label: 'Up next', value: count((p) => ['idea', 'planning'].includes(stageOf(p))) },
+  { icon: 'chart', label: 'Average progress', value: `${average}%`, note: 'active', bar: average },
+  { icon: 'chip', label: 'ESP32 builds', value: count((p) => isBuilt(p) && (hasTag(p, /^(embedded|esp32)/i) || /esp32/i.test(textOf(p)))) },
+  { icon: 'board', label: 'PCB projects', value: count((p) => isBuilt(p) && (hasTag(p, /^pcb$/i) || /\bpcb\b/i.test(p.title) || hasPcbFiles(p))) },
+  { icon: 'printer', label: '3D printed projects', value: count((p) => isBuilt(p) && (hasTag(p, /^3d print/i) || p.models.some((m) => /\.(3mf|stl|obj)$/i.test(m)))) },
+  { icon: 'cube', label: '3D model files', value: sum(modelCount) },
+  { icon: 'image', label: 'Images', value: sum(imageCount) },
+  { icon: 'checklist', label: 'Steps done', value: done, note: `of ${planned} planned`, bar: percent(done, planned) },
+  ...(firstStart ? [{ icon: 'calendar' as const, label: 'Building since', value: firstStart.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) }] : []),
+];
+
+const stages = STAGES
+  .map((stage) => ({ stage, total: count((p) => stageOf(p) === stage) }))
+  .filter((s) => s.total > 0);
+
+const tagCounts = new Map<string, number>();
+for (const p of projects) {
+  for (const tag of new Set(p.tags.map((t) => String(t).trim().toLowerCase()))) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
+const topTags = [...tagCounts].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
+
+const latest = loadDevlog().slice(0, 5);
+const featured = projects.filter((p) => p.featured > 0 && p.cover).sort((a, b) => a.featured - b.featured);
 ---
 
 <EditorLayout
@@ -34,6 +72,24 @@ const CompletedProjects = projects.filter(isCompleted);
     <strong>Don't expect much in terms of content.</strong> You'll mostly find rough notes, half-baked thoughts, and snippets. There may be mistakes, typos, or outdated bits. That's by design: this is where I capture ideas in the moment, not polished docs.
   </p>
 
+  {featured.length > 0 && (
+    <Fragment>
+      <h2>Featured builds</h2>
+      <ul class="featured-list">
+        {featured.map((p) => (
+          <li>
+            <a href={`/projects/${p.slug}`}>
+              <img src={p.cover} alt="" loading="lazy" />
+              <strong>{p.title}</strong>
+              <span class="tracker-stage"><Icon name={stageOf(p)} size={14} />{stageOf(p)}</span>
+              <span class="featured-text">{describe(p)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Fragment>
+  )}
+
   <h2>How it's organized</h2>
 
   <p>
@@ -50,6 +106,10 @@ const CompletedProjects = projects.filter(isCompleted);
     So if you're poking around a project, you might see a mix of text, images, and 3D viewers, depending on what I've added.
   </p>
 
+  <p>
+    It also takes a few VS Code shortcuts. Press <kbd>Ctrl+P</kbd> to jump to any project, image or model, or <kbd>F1</kbd> to see every command.
+  </p>
+
   <h2>Work-related stuff</h2>
 
   <p>
@@ -57,12 +117,25 @@ const CompletedProjects = projects.filter(isCompleted);
   </p>
 
   <h2>Stats</h2>
-  <div class="stats-grid">
-    <p><strong>Projects:</strong> {totalProjects}</p>
-    <p><strong>ESP32 Builds:</strong> {esp32Builds}</p>
-    <p><strong>PCBs Designed:</strong> {pcbsDesigned}</p>
-    <p><strong>3D Prints:</strong> {Prints}</p>
-  </div>
+  <StatTiles stats={stats} />
+
+  <h3 class="stat-heading">Projects by stage</h3>
+  <ul class="stage-key">
+    {stages.map((s) => <li><Icon name={s.stage} size={18} />{s.stage} <strong>{s.total}</strong></li>)}
+  </ul>
+
+  <h3 class="stat-heading">Latest from the dev log</h3>
+  <LogList entries={latest} />
+  <p><a href="/devlog">See the full dev log</a></p>
+
+  {topTags.length > 0 && (
+    <Fragment>
+      <h3 class="stat-heading">Most used tags</h3>
+      <ul class="tag-list">
+        {topTags.map(([tag, n]) => <li><a href={`/tracker?q=${encodeURIComponent(tag)}`}>{tag}</a> <span class="project-meta">{n}</span></li>)}
+      </ul>
+    </Fragment>
+  )}
 
   <h2>Active Projects</h2>
   <ul class="project-list-dashboard">

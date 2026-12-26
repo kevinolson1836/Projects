@@ -3,9 +3,14 @@ title: Cyclodial Drive
 status: completed
 progress: 100
 started: 2024-12-10
+summary: A 3D printed gearbox with two offset cycloidal gears, inspired by a James Bruton robot dog.
+featured: 3
+cover: 3d-render.jpg
 tags:
   - mechanical
   - drive
   - cycloidal
   - gear
   - robotics
+  - 3d printing
+  - fusion 360

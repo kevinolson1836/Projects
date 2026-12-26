@@ -3,6 +3,9 @@ title: Modular RGB Chessboard
 status: on hold
 progress: 20
 started: 2024-05-29
+summary: A chessboard built from custom PCB squares that sense the pieces and light up to show moves.
+featured: 4
+cover: Renderred.png
 tags:
   - pcb
   - chess
@@ -10,3 +13,7 @@ tags:
   - modular
   - acrylic
   - magnets
+  - led
+  - raspberry pi
+  - python
+  - electronics

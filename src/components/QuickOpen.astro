@@ -1,0 +1,23 @@
+---
+// Quick open and the command list, like VS Code's. The entries come from the sidebar.
+---
+
+<dialog class="quick-open" id="quick-open" aria-label="Quick open">
+  <input
+    id="quick-open-input"
+    type="text"
+    role="combobox"
+    aria-expanded="true"
+    aria-controls="quick-open-list"
+    aria-label="Search files, or type > for commands"
+    placeholder="Search files by name (type > for commands, ? for shortcuts)"
+    autocomplete="off"
+    spellcheck="false"
+  />
+  <ul id="quick-open-list" role="listbox" aria-label="Results"></ul>
+  <p id="quick-open-empty" hidden>No matching results</p>
+</dialog>
+
+<script>
+  import '../scripts/quick-open';
+</script>

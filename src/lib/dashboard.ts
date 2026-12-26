@@ -45,6 +45,12 @@ export function loadDashboard(): DashboardProject[] {
   return JSON.parse(fs.readFileSync(DASHBOARD_FILE, 'utf-8')).projects ?? [];
 }
 
+/** Tags for dashboard projects, by page. Kept apart from projects.json, which each sync replaces. */
+export function loadTags(): Record<string, string[]> {
+  const file = path.resolve(__dirname, '../../dashboard/tags.json');
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf-8')) : {};
+}
+
 /** Filled-in write-up sections, in display order. */
 export function writeupSections(p: DashboardProject): WriteupSection[] {
   return SECTIONS.filter(([key]) => p.writeup[key]).map(([key, heading]) => ({

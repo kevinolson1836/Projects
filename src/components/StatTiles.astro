@@ -1,0 +1,32 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+export interface Stat {
+  icon: IconName;
+  label: string;
+  value: string | number;
+  note?: string;
+  /** Draws a progress bar under the value, from 0 to 100. */
+  bar?: number;
+}
+
+interface Props {
+  stats: Stat[];
+  /** Smaller values, for dates and words rather than numbers. */
+  compact?: boolean;
+}
+
+const { stats, compact = false } = Astro.props;
+---
+
+<dl class:list={['stat-tiles', { compact }]}>
+  {stats.map((s) => (
+    <div class="stat-tile">
+      <dt><Icon name={s.icon} />{s.label}</dt>
+      <dd>
+        {s.value}{s.note && <span class="stat-note"> {s.note}</span>}
+        {s.bar !== undefined && <div class="progress-track"><div class="progress-fill" style={`width: ${s.bar}%`} /></div>}
+      </dd>
+    </div>
+  ))}
+</dl>

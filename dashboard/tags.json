@@ -1,0 +1,23 @@
+{
+  "aang-commander-deck": ["magic the gathering", "card game"],
+  "air-quality-sensor": ["esp32", "sensors", "air quality", "poe", "3d printing", "electronics"],
+  "bacnet-tool": ["esp32", "bacnet", "building automation", "networking", "electronics"],
+  "battery-monitor": ["esp32", "matter", "homekit", "smart home", "battery", "electronics"],
+  "bed-sensor": ["esp32", "sensors", "smart home", "low power", "electronics"],
+  "challenge-coin": ["3d printing", "fusion 360", "python", "sand casting"],
+  "custom-chip": ["chip design", "electronics"],
+  "data-readout-hud": ["esp32", "led", "wled", "home assistant", "smart home", "3d printing", "laser cutting", "cyberpunk"],
+  "dnd-space-campaign": ["d&d", "worldbuilding", "writing"],
+  "dxr2-enclosure": ["3d printing", "enclosure", "building automation", "siemens"],
+  "fume-extractor": ["home assistant", "smart home", "sensors", "air quality", "electronics"],
+  "hexagon-led-panels": ["led", "lighting", "hexagon", "modular", "magnets", "pcb"],
+  "home-assistant": ["home assistant", "smart home", "homelab", "automation", "energy"],
+  "homelab": ["homelab", "networking", "proxmox", "truenas", "unifi"],
+  "led-matrix-scoreboard": ["esp32", "led", "display", "sports", "3d printing", "electronics"],
+  "mechanical-seven-segment": ["esp32", "display", "servo", "mechanical", "electronics"],
+  "plasma-speaker": ["audio", "music", "high voltage", "electronics"],
+  "poe-esp32-pcb": ["pcb", "esp32", "poe", "networking", "electronics"],
+  "rubiks-cube-solver": ["robotics", "raspberry pi", "esp32", "python", "stepper motor"],
+  "side-gig": ["3d printing", "electronics", "business"],
+  "wezterm-config": ["terminal", "lua", "config", "cross-platform"]
+}

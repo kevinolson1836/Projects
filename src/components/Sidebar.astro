@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { profileFolders, workFolders } from '../lib/work';
 import { linkedImages, loadProjects, modelSize, STAGES, stageOf } from '../lib/projects';
 
@@ -82,9 +83,19 @@ const groups = STAGES
                 <span class="file-name">readme.md</span>
               </a>
             </li>
+            <li>
+              <a href="/devlog" aria-current={currentTab === 'devlog.md' ? 'page' : undefined}>
+                <span class="file-icon">
+                  <svg viewBox="0 0 16 16" width="16" height="16">
+                    <path fill="#519ABA" d="M13.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L13.5 3zM13 13H3V3h3.29l.85.85.36.14H13v9z"/>
+                  </svg>
+                </span>
+                <span class="file-name">devlog.md</span>
+              </a>
+            </li>
           </ul>
           {projects.map((p) => (
-            <details class="tree-project" data-project={p.slug} open={currentSlug === p.slug}>
+            <details class="tree-project" data-project={p.slug} data-title={p.title.trim()} open={currentSlug === p.slug}>
               <summary class="tree-project-summary">
                 <span class="chevron" aria-hidden="true">
                   <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4L10 8L6 12V4Z"/></svg>
@@ -150,11 +161,7 @@ const groups = STAGES
             <span class="chevron" aria-hidden="true">
               <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4L10 8L6 12V4Z"/></svg>
             </span>
-            <span class="tree-folder-icon" data-stage={g.stage} aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="16" height="16">
-                <path fill="var(--stage)" d="M14.5 3H7.71l-.85-.85L6.51 2h-5l-.5.5v11l.5.5h13l.5-.5v-10L14.5 3zm-.51 8.49V13h-12V7h4.49l.35-.15.86-.86H14v4.5z"/>
-              </svg>
-            </span>
+            <span class="stage-icon"><Icon name={g.stage} /></span>
             <span class="file-name">{g.stage} ({g.items.length})</span>
           </summary>
           <ul class="sidebar-file-list">
@@ -315,49 +322,74 @@ const groups = STAGES
     box.append(msg, ...extra);
     previewBody.replaceChildren(box);
   }
+
+  function openPreview(href: string, name: string, type?: string, size?: string) {
+    document.getElementById('file-preview-name')!.textContent = name;
+    const url = new URL(href, window.location.href);
+    download.href = url.href;
+    // Browsers only allow downloads from this site; images hosted elsewhere open in a new tab.
+    const external = url.origin !== window.location.origin;
+    download.textContent = external ? 'Open original' : 'Download';
+    download.target = external ? '_blank' : '';
+    download.rel = external ? 'noopener noreferrer' : '';
+    if (external) download.removeAttribute('download');
+    else download.download = decodeURIComponent(url.pathname.split('/').pop() ?? '');
+    preview.showModal();
+    if (type === 'image') {
+      const img = document.createElement('img');
+      img.src = url.href;
+      img.alt = name;
+      handleMissing(img, name);
+      previewBody.replaceChildren(img);
+    } else if (type === 'model') {
+      const showModel = async () => {
+        const viewer = document.createElement('div');
+        viewer.dataset.src = url.href;
+        viewer.dataset.label = name;
+        viewer.dataset.large = '';
+        previewBody.replaceChildren(viewer);
+        const { mountViewer } = await import('../scripts/model-viewer');
+        if (viewer.isConnected) mountViewer(viewer);
+      };
+      if (!size) return showModel();
+      const load = document.createElement('button');
+      load.type = 'button';
+      load.className = 'file-preview-button';
+      load.textContent = 'Show model';
+      load.addEventListener('click', showModel);
+      showMessage(`This is a large model (${size} MB), so it can take a while to load.`, load);
+    } else {
+      const ext = name.split('.').pop()?.toLowerCase();
+      const app = ext?.startsWith('f3') ? 'Fusion 360' : 'a CAD program';
+      showMessage(`.${ext} files can't be shown in the browser. Download it to open it in ${app}.`);
+    }
+  }
+
+  // Pictures in a page open larger when clicked. Those inside a link still follow it.
+  document.querySelectorAll<HTMLImageElement>('.page-body img').forEach((img) => {
+    if (img.closest('a')) return;
+    const name = img.alt || decodeURIComponent(new URL(img.src).pathname.split('/').pop() ?? '');
+    const enlarge = () => openPreview(img.src, name, 'image');
+    img.classList.add('zoomable');
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', `Enlarge image: ${name}`);
+    img.addEventListener('click', () => {
+      // With the phone sidebar open, a tap on the page only closes it.
+      if (!isMobile() || isCollapsed()) enlarge();
+    });
+    img.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      enlarge();
+    });
+  });
+
   document.querySelectorAll<HTMLAnchorElement>('a[data-preview]').forEach((link) => {
-    link.addEventListener('click', async (e) => {
+    link.addEventListener('click', (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
-      const name = link.textContent?.trim() ?? '';
-      document.getElementById('file-preview-name')!.textContent = name;
-      download.href = link.href;
-      // Browsers only allow downloads from this site; images hosted elsewhere open in a new tab.
-      const external = link.origin !== window.location.origin;
-      download.textContent = external ? 'Open original' : 'Download';
-      download.target = external ? '_blank' : '';
-      download.rel = external ? 'noopener noreferrer' : '';
-      if (external) download.removeAttribute('download');
-      else download.download = name;
-      preview.showModal();
-      if (link.dataset.preview === 'image') {
-        const img = document.createElement('img');
-        img.src = link.href;
-        img.alt = name;
-        handleMissing(img, name);
-        previewBody.replaceChildren(img);
-      } else if (link.dataset.preview === 'model') {
-        const showModel = async () => {
-          const viewer = document.createElement('div');
-          viewer.dataset.src = link.href;
-          viewer.dataset.label = name;
-          viewer.dataset.large = '';
-          previewBody.replaceChildren(viewer);
-          const { mountViewer } = await import('../scripts/model-viewer');
-          if (viewer.isConnected) mountViewer(viewer);
-        };
-        if (!link.dataset.size) return showModel();
-        const load = document.createElement('button');
-        load.type = 'button';
-        load.className = 'file-preview-button';
-        load.textContent = 'Show model';
-        load.addEventListener('click', showModel);
-        showMessage(`This is a large model (${link.dataset.size} MB), so it can take a while to load.`, load);
-      } else {
-        const ext = name.split('.').pop()?.toLowerCase();
-        const app = ext?.startsWith('f3') ? 'Fusion 360' : 'a CAD program';
-        showMessage(`.${ext} files can't be shown in the browser. Download it to open it in ${app}.`);
-      }
+      openPreview(link.href, link.textContent?.trim() ?? '', link.dataset.preview, link.dataset.size);
     });
   });
   document.getElementById('file-preview-close')?.addEventListener('click', () => preview.close());

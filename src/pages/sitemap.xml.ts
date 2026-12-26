@@ -3,7 +3,7 @@ import { loadProjects } from '../lib/projects';
 
 export const GET: APIRoute = ({ site }) => {
   const pages = [
-    ...['/', '/tracker', '/work'].map((path) => ({ path, updated: '' })),
+    ...['/', '/devlog', '/tracker', '/work'].map((path) => ({ path, updated: '' })),
     ...loadProjects().map((p) => ({ path: `/projects/${p.slug}`, updated: p.updated })),
   ];
   const urls = pages.map(({ path, updated }) =>

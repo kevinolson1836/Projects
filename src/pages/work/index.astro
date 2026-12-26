@@ -1,6 +1,8 @@
 ---
 import EditorLayout from '../../layouts/EditorLayout.astro';
-import { loadWork } from '../../lib/work';
+import StatTiles, { type Stat } from '../../components/StatTiles.astro';
+import { duration, formatDate } from '../../lib/stats';
+import { loadWork, workFolders } from '../../lib/work';
 import { slugify } from '../../lib/slug';
 import { loadProjects } from '../../lib/projects';
 import { renderMarkdown } from '../../lib/markdown';
@@ -18,37 +20,20 @@ const notesHtml = work
       .replace(/<h2>(.*?)<\/h2>/g, (_, title) => `<h2 id="${slugify(title)}">${title}</h2>`)
   : '';
 
+// The earliest "Month 20XX" in the notes is the first job listed.
+const years = [...(work?.notes ?? '').matchAll(/^\*\*.+?\*\*.*?\b(20\d\d)\b/gm)].map((m) => Number(m[1]));
 
-function formatDate(date) {
-  const d = new Date(date);
-  const options = {year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' };
-  return d.toLocaleDateString('en-US', options);
-}
-
-function getWorkDuration(workDuration) {
-  const start = new Date(workDuration.started);
-  const end = workDuration.ended ? new Date(workDuration.ended) : new Date();
-
-  let years = end.getFullYear() - start.getFullYear();
-  let months = end.getMonth() - start.getMonth();
-  let days = end.getDate() - start.getDate();
-
-  // Adjust days
-  if (days < 0) {
-    const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
-    days += prevMonth.getDate();
-    months--;
-  }
-
-  // Adjust months
-  if (months < 0) {
-    months += 12;
-    years--;
-  }
-
-  return `${years}y ${months}m ${days}d`;
-}
-
+const stats: Stat[] = work
+  ? [
+      { icon: 'done', label: 'Status', value: work.status },
+      { icon: 'briefcase', label: 'Company', value: work.company },
+      { icon: 'calendar', label: 'Started', value: formatDate(work.started) },
+      ...(work.ended ? [{ icon: 'calendar' as const, label: 'Ended', value: formatDate(work.ended) }] : []),
+      { icon: 'clock', label: `Time at ${work.company}`, value: duration(work.started, work.ended ?? undefined) },
+      { icon: 'folder', label: 'Employers', value: workFolders().length },
+      ...(years.length ? [{ icon: 'chart' as const, label: 'Working since', value: Math.min(...years) }] : []),
+    ]
+  : [];
 ---
 
 <EditorLayout
@@ -67,13 +52,7 @@ function getWorkDuration(workDuration) {
       </p>
 
       <h2>Stats</h2>
-      <div class="stats-grid">
-        <p><strong>Status:</strong> {work.status}</p>
-        <p><strong>Company:</strong> {work.company}</p>
-        <p><strong>Started:</strong> {formatDate(work.started)}</p>
-        {work.ended && <p><strong>Ended:</strong> {formatDate(work.ended)}</p>}
-        <p><strong>Duration:</strong> {getWorkDuration(work)}</p>
-      </div>
+      <StatTiles stats={stats} compact />
 
       <Fragment set:html={notesHtml} />
 

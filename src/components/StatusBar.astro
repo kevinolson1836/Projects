@@ -9,6 +9,7 @@ const { currentTab } = Astro.props;
   <div class="status-bar-left">
     <span class="status-bar-item" title="Current file">{currentTab}</span>
     <span class="status-bar-item">Markdown</span>
+    <span class="status-bar-item" id="status-message" role="status"></span>
   </div>
   <div class="status-bar-right">
     <span class="status-bar-item">UTF-8</span>

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { loadDashboard, stepProgress, writeupSections, type DashboardProject, type Step, type WriteupSection } from './dashboard';
+import { loadDashboard, loadTags, stepProgress, writeupSections, type DashboardProject, type Step, type WriteupSection } from './dashboard';
 import { slugify } from './slug';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +25,10 @@ export interface Project {
   /** File names in public/images/{dir} and 3d-models. */
   images: string[];
   models: string[];
+  /** Place in the home page's featured builds, or 0 when it isn't one. */
+  featured: number;
+  /** Address of the main picture, or empty. */
+  cover: string;
   /** The rest comes from the project dashboard, for projects published there. */
   synced: boolean;
   summary: string;
@@ -82,6 +86,11 @@ export function describe(p: Project): string {
   return text.length > 160 ? `${text.slice(0, 157).replace(/\s+\S*$/, '')}...` : text;
 }
 
+/** Whether the project's folder has a pcb folder in it. */
+export function hasPcbFiles(p: Project): boolean {
+  return p.dir !== '' && fs.existsSync(path.join(PROJECTS_ROOT, p.dir, 'pcb'));
+}
+
 /** Size of a file in 3d-models, in MB. */
 export function modelSize(p: Project, name: string): number {
   return fs.statSync(path.join(PROJECTS_ROOT, p.dir, '3d-models', name)).size / 1e6;
@@ -106,6 +115,24 @@ export function isActive(p: Project): boolean {
 
 export function isCompleted(p: Project): boolean {
   return stageOf(p) === 'done';
+}
+
+// Tags that say nothing about what a project has in common with another.
+const VAGUE_TAGS = ['project', 'maker', 'diy', 'hardware', 'software', 'electronics'];
+
+/** Projects that share the most tags with this one. Rare tags count for more than common ones. */
+export function relatedProjects(p: Project, all: Project[], max = 3): { project: Project; shared: string[] }[] {
+  const uses = (tag: string) => all.filter((o) => o.tags.includes(tag)).length;
+  const weights = new Map(p.tags.filter((t) => !VAGUE_TAGS.includes(t)).map((t) => [t, Math.log(all.length / uses(t))]));
+  return all
+    .filter((o) => o.slug !== p.slug)
+    .map((project) => {
+      const shared = project.tags.filter((t) => weights.has(t)).sort((a, b) => weights.get(b)! - weights.get(a)!);
+      return { project, shared, points: shared.reduce((total, t) => total + weights.get(t)!, 0) };
+    })
+    .filter((r) => r.points > 0)
+    .sort((a, b) => b.points - a.points)
+    .slice(0, max);
 }
 
 function getProjectDirs(): string[] {
@@ -151,7 +178,10 @@ export function loadProjects(): Project[] {
       notes,
       images,
       models,
+      featured: Number(data.featured) || 0,
+      cover: images.includes(data.cover as string) ? `/images/${encodeURIComponent(dir)}/${encodeURIComponent(data.cover as string)}` : '',
       ...NOT_SYNCED,
+      summary: (data.summary as string) ?? '',
     });
   }
 
@@ -162,9 +192,15 @@ export function loadProjects(): Project[] {
     if (i >= 0) {
       projects[i] = applyDashboard(projects[i], d);
     } else {
-      const blank = { slug: page, dir: '', title: d.name, status: '', progress: -1, started: '', tags: [], notes: '', images: [], models: [] };
+      const blank = { slug: page, dir: '', title: d.name, status: '', progress: -1, started: '', tags: [], notes: '', images: [], models: [], featured: 0, cover: '' };
       projects.push(applyDashboard({ ...blank, ...NOT_SYNCED }, d));
     }
+  }
+
+  // One spelling per tag, so "LED" and "led" count as the same one.
+  const extraTags = loadTags();
+  for (const p of projects) {
+    p.tags = [...new Set([...p.tags, ...(extraTags[p.slug] ?? [])].map((tag) => String(tag).trim().toLowerCase()))];
   }
 
   return projects.sort((a, b) => a.title.localeCompare(b.title));

@@ -20,7 +20,7 @@
       "name": "Air quality sensor",
       "summary": "DIY sensor for CO2, VOC, PM2.5 and temp/humidity on ESP32, PoE powered.",
       "status": "building",
-      "updated": "2026-11-23",
+      "updated": "2026-12-25",
       "steps": [
         {
           "text": "Choose sensors",
@@ -40,11 +40,11 @@
         },
         {
           "text": "Build Feather V2 version",
-          "done": false
+          "done": true
         },
         {
           "text": "Print enclosure",
-          "done": false
+          "done": true
         }
       ],
       "writeup": {
