@@ -1,5 +1,5 @@
 {
-  "synced": "2026-12-26T00:34:07.146Z",
+  "synced": "2026-12-27T10:45:17.193Z",
   "projects": [
     {
       "id": "aang-commander-deck",
@@ -57,65 +57,66 @@
       "id": "bacnet-tool",
       "page": "bacnet-tool",
       "name": "BACnet troubleshooting tool",
-      "summary": "Portable battery-powered BACnet/IP and MS/TP troubleshooter. ESP32-S3 with one W5500, isolated RS-485, WiFi web UI, display, auto baud, PCAP export.",
-      "status": "idea",
-      "updated": "2026-12-19",
+      "summary": "Handheld, battery-powered BACnet/IP and MS/TP troubleshooter on an ESP32 Feather V2, with a WiFi web UI, color screen, auto baud and USB stick logging.",
+      "status": "building",
+      "updated": "2026-12-26",
       "steps": [
         {
-          "text": "Order parts",
+          "text": "Choose the parts",
+          "done": true
+        },
+        {
+          "text": "Design the case",
+          "done": true
+        },
+        {
+          "text": "Write the first firmware",
+          "done": true
+        },
+        {
+          "text": "Draw the wiring diagram",
+          "done": true
+        },
+        {
+          "text": "Finish ordering parts",
           "done": false
         },
         {
-          "text": "Set up ESP-IDF and repo",
+          "text": "Wire it on the bench and check power",
           "done": false
         },
         {
-          "text": "MS/TP passive sniffer",
+          "text": "Listen on a bench MS/TP segment with auto baud",
           "done": false
         },
         {
-          "text": "Auto baud detect",
+          "text": "Read devices over Ethernet",
           "done": false
         },
         {
-          "text": "BACnet/IP capture and decoder",
+          "text": "Bench test sending at 115200 baud",
           "done": false
         },
         {
-          "text": "BBMD sniffer",
+          "text": "Measure the parts, then print the case",
           "done": false
         },
         {
-          "text": "WiFi web UI and stats",
+          "text": "Final assembly",
           "done": false
         },
         {
-          "text": "Network health and conflict pages",
-          "done": false
-        },
-        {
-          "text": "USB logging",
-          "done": false
-        },
-        {
-          "text": "PCAP export, display, DIPs, fuel gauge",
-          "done": false
-        },
-        {
-          "text": "Active MS/TP mode",
-          "done": false
-        },
-        {
-          "text": "Enclosure and field test",
+          "text": "Field test",
           "done": false
         }
       ],
       "writeup": {
-        "overview": "A portable, battery-powered BACnet troubleshooting tool for building automation work. Plug it into a BACnet/IP network or an MS/TP trunk, connect over WiFi from a phone or laptop, and see network health and device info in a web UI.",
-        "goals": "- BACnet/IP and MS/TP support\n- WiFi web UI for live stats\n- Battery powered, several hours per charge\n- Plenty of BACnet detail to speed up troubleshooting\n- Auto baud detection for MS/TP\n- BBMD sniffer: find BBMDs, show BDT and FDT, flag misconfigurations\n- A why-is-it-slow page and a duplicates and conflicts page, for sites with bad networks where devices drop in and out\n- One Ethernet port and a USB stick for external storage\n- Small stats screen, main power switch, 10 DIP switches for field settings",
-        "parts": "- ESP32-S3 (16 MB flash, 8 MB PSRAM)\n- One W5500 Ethernet module with RJ45, in MACRAW mode\n- Isolated RS-485 module with separate DE and RE pins\n- 2.0 in ST7789 display\n- MAX17048 fuel gauge and MCP23017 DIP expander\n- 10-position DIP switch and a toggle power switch\n- USB-A host port with a current-limited power switch, and a FAT32 USB drive\n- Charge and boost board with one 18650 cell",
-        "design": "- ESP32 over a Raspberry Pi for battery life, boot time and MS/TP timing\n- W5500 and display on separate SPI buses\n- 8 DIPs read through the I2C expander; termination and bias switched in hardware\n- Pull-down on DE/RE so the transceiver never drives the bus at boot\n- Power switch on the boost EN pin so it still charges while off\n- Passive listen-only by default, optional active MS/TP mode\n- PCAP export for Wireshark (MS/TP link type 165, Ethernet 1)\n- BBMD sniffer: passive BVLC parsing on UDP 47808 finds BBMDs from Forwarded-NPDU traffic and tracks foreign device registrations; an optional active Read-BDT and Read-FDT probe runs only in participant mode\n- Network health page: request-to-reply response times, retries, timeouts, broadcast load and device online/offline history, ending in a short list of top suspects\n- Conflicts page: duplicate IPs, device instances and MS/TP MACs, devices changing IP, network number conflicts\n- Single Ethernet port. COV counts and the second port were dropped: on a switched network, unicast COV notifications between other devices are only forwarded to the destination device's port, so the tool never sees them. Capturing them would need an inline software bridge (two W5500s) or a mirror/SPAN port, which is too difficult and risky here: it adds latency and makes the tool a point of failure on an already flaky network, and a mirror port is often not available on site\n- Because of that, the health and conflict pages work from broadcasts (Who-Is, I-Am) and traffic addressed to the tool, so they will be limited without a mirror port\n- USB stick storage: the S3's native USB runs as a host with a switched 5 V supply, a FAT filesystem and rotating PCAP files; DIP 8 off flushes and closes files so it is safe to remove",
-        "next": "Set up ESP-IDF and the repo, build the MS/TP passive sniffer, then auto baud."
+        "overview": "A handheld, battery-powered BACnet troubleshooting tool for building automation work. Plug it into a BACnet/IP network or an MS/TP trunk, connect over WiFi from a phone or laptop, and see network health and device info in a web UI.\n\nThe case is modeled and the firmware is written and passing its tests on a PC. It has not run on real hardware yet.",
+        "goals": "- Read data from devices over Ethernet and straight from an MS/TP trunk\n- WiFi web UI for live stats\n- Battery powered, several hours per charge\n- Auto baud detection for MS/TP, up to 115200\n- Suggest a free MS/TP address, and only join after the user confirms it\n- BBMD sniffer: find BBMDs, show BDT and FDT, flag misconfigurations\n- A why-is-it-slow page and a duplicates and conflicts page\n- Save captures to a USB stick\n- Small stats screen, recessed power switch, 10 DIP switches for field settings",
+        "parts": "- Adafruit ESP32 Feather V2 (8 MB flash, 2 MB PSRAM)\n- Adafruit WIZ5500 Ethernet breakout\n- Adafruit USB Host FeatherWing (MAX3421E) for the USB stick\n- Waveshare TTL TO RS485 (C), isolated\n- Adafruit 2.0 in 320x240 ST7789 display\n- Adafruit MCP23017 expander reading a 10-position DIP switch\n- 2500 mAh flat LiPo, charged by the Feather\n- Slide power switch and 3-position MS/TP screw terminals (+, -, shield)\n- Two 50 mA, 60 V resettable fuses\n- 3D-printed PETG case, 100.8 x 138.8 x 30 mm",
+        "design": "- ESP32 over a Raspberry Pi for battery life, boot time and MS/TP timing\n- Ethernet, USB and display share one SPI bus\n- Listen-only by default. DIP 1 forces listen-only, and the transmit wire is fitted last\n- Resettable fuses on the + and - wires are meant to limit heating if 24 VAC touches the terminals. The tool is for RS-485 only, never 24 VAC or mains\n- The shield terminal goes to the isolated side's ground, never to the tool's own ground\n- The slide switch turns the boards off through their enable pins, so it carries almost no current and the battery still charges while off\n- Two-part case with the screen and DIP switches on the lid, network ports on the back, and screw terminals tightened through the lid\n- Single Ethernet port. A normal switch port only shows broadcasts and traffic addressed to the tool, so seeing other devices' traffic needs a mirrored port\n- MS/TP devices behind a BACnet router can be read over Ethernet without joining the trunk\n- PCAP export for Wireshark",
+        "challenges": "- The Feather V2 can't read a USB stick by itself, and the ESP32-S3 Feather doesn't list its USB data lines on any pad, so a separate USB host board does that job\n- The first RS-485 board picked turned out to be discontinued\n- The replacement switches between sending and listening by itself, so sending at 115200 baud still has to be proven on the bench\n- WiFi, Ethernet, display and RS-485 share a 500 mA 3.3 V supply, which also needs a bench test",
+        "next": "Finish ordering parts, wire everything on the bench, and test it before printing the case."
       }
     },
     {
