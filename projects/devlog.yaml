@@ -129,3 +129,6 @@
 
 # Website
 - { date: 2026-12-26, project: website-v3, text: "Added animations of my projects, made from their 3D models." }
+
+# Minecraft record frame
+- { date: 2026-12-26, project: minecraft-record-frame, text: "Designed the frame in 3D, with lights inside and a motor to spin the record." }
