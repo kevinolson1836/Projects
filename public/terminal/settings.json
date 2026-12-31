@@ -1,0 +1,73 @@
+{
+  "theme": "ksquare",
+  "fontFamily": "JetBrains Mono",
+  "fontSize": 14,
+  "sidebar": "left",
+  "scrollback": 10000,
+  "cursorBlink": true,
+  "startLocal": true,
+  "baud": 115200,
+  "enter": "cr",
+  "highlight": true,
+  "rules": [
+    {
+      "name": "Errors",
+      "pattern": "\\b(error|errors|fail|failed|failure|fatal|critical|denied|refused|unreachable|timed? ?out|offline|down|alarm)\\b",
+      "color": "red",
+      "ignoreCase": true,
+      "on": true
+    },
+    {
+      "name": "Warnings",
+      "pattern": "\\b(warn|warning|deprecated|retry|retrying|degraded|unknown)\\b",
+      "color": "yellow",
+      "ignoreCase": true,
+      "on": true
+    },
+    {
+      "name": "Good",
+      "pattern": "\\b(ok|success|successful|passed|connected|online|up|ready|enabled|active)\\b",
+      "color": "green",
+      "ignoreCase": true,
+      "on": true
+    },
+    {
+      "name": "IP addresses",
+      "pattern": "\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?::\\d{1,5}|/\\d{1,2})?\\b",
+      "color": "cyan",
+      "on": true
+    },
+    {
+      "name": "MAC addresses",
+      "pattern": "\\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\\b",
+      "color": "magenta",
+      "ignoreCase": true,
+      "on": true
+    },
+    {
+      "name": "Dates and times",
+      "pattern": "\\b\\d{4}-\\d\\d-\\d\\d(?:[T ]\\d\\d:\\d\\d(?::\\d\\d(?:\\.\\d+)?)?)?Z?\\b|\\b\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?\\b",
+      "color": "blue",
+      "on": true
+    }
+  ],
+  "keys": {
+    "local": "Ctrl+L",
+    "serial": "Ctrl+S",
+    "newHost": "Ctrl+N",
+    "palette": "Ctrl+Shift+P",
+    "settings": "Ctrl+,",
+    "close": "Ctrl+W",
+    "duplicate": "Ctrl+Shift+D",
+    "nextTab": "Ctrl+ArrowRight",
+    "prevTab": "Ctrl+ArrowLeft",
+    "find": "Ctrl+Shift+F",
+    "clear": "Ctrl+Shift+K",
+    "sendCtrlL": "Ctrl+Shift+L",
+    "openLog": "Ctrl+Shift+O",
+    "sidebar": "Ctrl+Shift+B",
+    "bigger": "Ctrl+=",
+    "smaller": "Ctrl+-",
+    "resetSize": "Ctrl+0"
+  }
+}

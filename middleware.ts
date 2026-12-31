@@ -26,11 +26,22 @@ export function redirectPath(pathname: string): string | null {
   return clean !== path ? clean : null;
 }
 
+/** The file behind kevinolson.org/install: PowerShell gets its own script, and everything else the shell one. */
+export function installScript(userAgent: string): string {
+  return /PowerShell/i.test(userAgent) ? '/terminal/install.ps1' : '/terminal/install.sh';
+}
+
 export default function middleware(request: Request) {
   const url = new URL(request.url);
 
   if (url.hostname === 'wezterm.kevinolson.org' && url.pathname === '/') {
     return rewrite(new URL('/wezterm.lua', request.url));
+  }
+
+  if (url.pathname === '/install') {
+    return rewrite(new URL(installScript(request.headers.get('user-agent') ?? ''), request.url), {
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+    });
   }
 
   const target = redirectPath(url.pathname);
