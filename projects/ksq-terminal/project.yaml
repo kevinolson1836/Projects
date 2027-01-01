@@ -1,0 +1,12 @@
+slug: ksq-terminal
+title: K-Square Terminal
+status: building
+progress: -1
+started: 2026-12-31
+summary: My own terminal app for local shells, SSH and serial connections, installed with one command on Windows, macOS and Linux.
+tags:
+  - terminal
+  - ssh
+  - serial
+  - cross-platform
+  - software

@@ -132,3 +132,6 @@
 
 # Minecraft record frame
 - { date: 2026-12-26, project: minecraft-record-frame, text: "Designed the frame in 3D, with lights inside and a motor to spin the record." }
+
+# K-Square Terminal
+- { date: 2026-12-31, project: ksq-terminal, text: Started my own terminal app and put its install command on this site. }
