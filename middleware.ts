@@ -28,7 +28,7 @@ export function redirectPath(pathname: string): string | null {
 
 /** The file behind kevinolson.org/install: PowerShell gets its own script, and everything else the shell one. */
 export function installScript(userAgent: string): string {
-  return /PowerShell/i.test(userAgent) ? '/terminal/install.ps1' : '/terminal/install.sh';
+  return /PowerShell/i.test(userAgent) ? '/terminal/install-windows.txt' : '/terminal/install.sh';
 }
 
 export default function middleware(request: Request) {
