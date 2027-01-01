@@ -18,8 +18,16 @@
     New-Item -ItemType Directory $tmp | Out-Null
     try {
         Write-Host "Downloading $file"
-        Invoke-WebRequest "$base/$file" -OutFile "$tmp\$file" -UseBasicParsing
-        Invoke-WebRequest "$base/SHA256SUMS" -OutFile "$tmp\SHA256SUMS" -UseBasicParsing
+        foreach ($name in $file, 'SHA256SUMS') {
+            for ($try = 1; ; $try++) {
+                try { Invoke-WebRequest "$base/$name" -OutFile "$tmp\$name" -UseBasicParsing; break } catch {
+                    if ($try -lt 3) { Start-Sleep 2; continue }
+                    Write-Host "Could not download $name. $($_.Exception.Message)" -ForegroundColor Yellow
+                    Write-Host 'If a new version was just published, its files take about 10 minutes to appear. Try again then.'
+                    return
+                }
+            }
+        }
         $line = Get-Content "$tmp\SHA256SUMS" | Where-Object { ($_ -split '\s+\*?')[1] -eq $file }
         $want = "$line".Split(' ')[0]
         $got = (Get-FileHash "$tmp\$file" -Algorithm SHA256).Hash

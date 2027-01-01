@@ -21,7 +21,7 @@ main() {
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
   say "Downloading $file"
-  curl -fL --progress-bar -o "$tmp/$file" "$base/$file" || fail "Could not download $base/$file"
+  curl -fL --progress-bar -o "$tmp/$file" "$base/$file" || fail "Could not download $file. If a new version was just published, its files take about 10 minutes to appear. Try again then."
   curl -fsSL -o "$tmp/SHA256SUMS" "$base/SHA256SUMS" || fail "Could not download the checksums"
   want=$(awk -v f="$file" '$2 == f || $2 == "*" f { print $1 }' "$tmp/SHA256SUMS")
   if command -v sha256sum >/dev/null; then got=$(sha256sum "$tmp/$file" | cut -d' ' -f1); else got=$(shasum -a 256 "$tmp/$file" | cut -d' ' -f1); fi
