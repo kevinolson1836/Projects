@@ -3,10 +3,12 @@ title: K-Square Terminal
 status: building
 progress: -1
 started: 2026-12-31
-summary: My own terminal app for local shells, SSH and serial connections, installed with one command on Windows, macOS and Linux.
+summary: My own terminal app for local shells, SSH, serial and telnet, with tools for Siemens PXC field panels. Installs with one command on Windows, macOS and Linux.
 tags:
   - terminal
   - ssh
   - serial
+  - telnet
+  - siemens
   - cross-platform
   - software
