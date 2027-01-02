@@ -134,4 +134,11 @@
 - { date: 2026-12-26, project: minecraft-record-frame, text: "Designed the frame in 3D, with lights inside and a motor to spin the record." }
 
 # K-Square Terminal
+- { date: 2027-01-01, project: ksq-terminal, text: "Released version 0.2.0 with the field panel tools, and updated the default settings it installs." }
+- { date: 2027-01-01, project: ksq-terminal, text: "Added quick notes, multi-select and a right-click menu for checkouts, and exact values when I hover over a graph." }
+- { date: 2027-01-01, project: ksq-terminal, text: "Explored a real Siemens PXC panel and matched the panel tools to what it prints." }
+- { date: 2027-01-01, project: ksq-terminal, text: "Made point checkouts save as I go and export to Excel, with the panel's own info included." }
+- { date: 2027-01-01, project: ksq-terminal, text: "Set a safety rule: the app never types to a panel by itself. It only reads what the panel prints." }
+- { date: 2027-01-01, project: ksq-terminal, text: "Added telnet and tools for Siemens PXC panels: an override list, live watch, point checkout and a baud rate finder." }
+- { date: 2027-01-01, project: ksq-terminal, text: "Added side-by-side terminals, a button that sets up SSH keys, log viewing and a Monokai theme." }
 - { date: 2026-12-31, project: ksq-terminal, text: Started my own terminal app and put its install command on this site. }
