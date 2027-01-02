@@ -1,73 +1,137 @@
 {
-  "theme": "ksquare",
+  "baud": 115200,
+  "cursorBlink": true,
+  "enter": "cr",
   "fontFamily": "JetBrains Mono",
   "fontSize": 14,
-  "sidebar": "left",
-  "scrollback": 10000,
-  "cursorBlink": true,
-  "startLocal": true,
-  "baud": 115200,
-  "enter": "cr",
   "highlight": true,
-  "rules": [
-    {
-      "name": "Errors",
-      "pattern": "\\b(error|errors|fail|failed|failure|fatal|critical|denied|refused|unreachable|timed? ?out|offline|down|alarm)\\b",
-      "color": "red",
-      "ignoreCase": true,
-      "on": true
-    },
-    {
-      "name": "Warnings",
-      "pattern": "\\b(warn|warning|deprecated|retry|retrying|degraded|unknown)\\b",
-      "color": "yellow",
-      "ignoreCase": true,
-      "on": true
-    },
-    {
-      "name": "Good",
-      "pattern": "\\b(ok|success|successful|passed|connected|online|up|ready|enabled|active)\\b",
-      "color": "green",
-      "ignoreCase": true,
-      "on": true
-    },
-    {
-      "name": "IP addresses",
-      "pattern": "\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?::\\d{1,5}|/\\d{1,2})?\\b",
-      "color": "cyan",
-      "on": true
-    },
-    {
-      "name": "MAC addresses",
-      "pattern": "\\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\\b",
-      "color": "magenta",
-      "ignoreCase": true,
-      "on": true
-    },
-    {
-      "name": "Dates and times",
-      "pattern": "\\b\\d{4}-\\d\\d-\\d\\d(?:[T ]\\d\\d:\\d\\d(?::\\d\\d(?:\\.\\d+)?)?)?Z?\\b|\\b\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?\\b",
-      "color": "blue",
-      "on": true
-    }
-  ],
   "keys": {
-    "local": "Ctrl+L",
-    "serial": "Ctrl+S",
-    "newHost": "Ctrl+N",
-    "palette": "Ctrl+Shift+P",
-    "settings": "Ctrl+,",
+    "bigger": "Ctrl+=",
+    "clear": "Ctrl+Shift+K",
     "close": "Ctrl+W",
     "duplicate": "Ctrl+Shift+D",
-    "nextTab": "Ctrl+ArrowRight",
-    "prevTab": "Ctrl+ArrowLeft",
     "find": "Ctrl+Shift+F",
-    "clear": "Ctrl+Shift+K",
-    "sendCtrlL": "Ctrl+Shift+L",
+    "findSpeed": "Ctrl+Shift+U",
+    "local": "Ctrl+L",
+    "newHost": "Ctrl+N",
+    "nextTab": "Ctrl+ArrowRight",
     "openLog": "Ctrl+Shift+O",
+    "palette": "Ctrl+Shift+P",
+    "panel": "Ctrl+Shift+E",
+    "prevTab": "Ctrl+ArrowLeft",
+    "resetSize": "Ctrl+0",
+    "sendCtrlL": "Ctrl+Shift+L",
+    "serial": "Ctrl+S",
+    "settings": "Ctrl+,",
     "sidebar": "Ctrl+Shift+B",
-    "bigger": "Ctrl+=",
     "smaller": "Ctrl+-",
-    "resetSize": "Ctrl+0"
-  }
+    "split": "Ctrl+Shift+S",
+    "unsplit": "Ctrl+Shift+X"
+  },
+  "panelRules": [
+    {
+      "color": "yellow",
+      "ignoreCase": false,
+      "name": "Menus (so that the word Alarm in one is not red)",
+      "on": true,
+      "pattern": "^>[A-Za-z_]\\w*(?:, ?[A-Za-z_]\\w*)+[,?]"
+    },
+    {
+      "color": "red",
+      "ignoreCase": false,
+      "name": "Alarm, failed, trouble",
+      "on": true,
+      "pattern": "\\*(?:A\\d?P?|AC|P?F|T)\\*"
+    },
+    {
+      "color": "red",
+      "ignoreCase": false,
+      "name": "Hand, out of service, off",
+      "on": true,
+      "pattern": "\\*(?:HAND|ACK|ODSB|PDSB|P|O)\\*|-[O0]-"
+    },
+    {
+      "color": "green",
+      "ignoreCase": false,
+      "name": "Normal",
+      "on": true,
+      "pattern": "-N-"
+    },
+    {
+      "color": "red",
+      "ignoreCase": false,
+      "name": "Operator priority",
+      "on": true,
+      "pattern": "\\b(?:OPER|BN0?8)(?=\\s*$)"
+    },
+    {
+      "color": "white",
+      "ignoreCase": false,
+      "name": "Other priorities",
+      "on": true,
+      "pattern": "\\b(?:SMOKE|EMER|PDL|BN\\d{1,2})(?=\\s*$)"
+    },
+    {
+      "color": "magenta",
+      "ignoreCase": false,
+      "name": "Commanded",
+      "on": true,
+      "pattern": "\\bcommanded to .+$"
+    },
+    {
+      "color": "green",
+      "ignoreCase": false,
+      "name": "Released",
+      "on": true,
+      "pattern": "\\breleased\\b"
+    }
+  ],
+  "rules": [
+    {
+      "color": "red",
+      "ignoreCase": true,
+      "name": "Errors",
+      "on": true,
+      "pattern": "\\b(error|errors|fail|failed|failure|fatal|critical|denied|refused|unreachable|timed? ?out|offline|down|alarm)\\b"
+    },
+    {
+      "color": "yellow",
+      "ignoreCase": true,
+      "name": "Warnings",
+      "on": true,
+      "pattern": "\\b(warn|warning|deprecated|retry|retrying|degraded|unknown)\\b"
+    },
+    {
+      "color": "green",
+      "ignoreCase": true,
+      "name": "Good",
+      "on": true,
+      "pattern": "\\b(ok|success|successful|passed|connected|online|up|ready|enabled|active)\\b"
+    },
+    {
+      "color": "cyan",
+      "ignoreCase": false,
+      "name": "IP addresses",
+      "on": true,
+      "pattern": "\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?::\\d{1,5}|/\\d{1,2})?\\b"
+    },
+    {
+      "color": "magenta",
+      "ignoreCase": true,
+      "name": "MAC addresses",
+      "on": true,
+      "pattern": "\\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\\b"
+    },
+    {
+      "color": "blue",
+      "ignoreCase": false,
+      "name": "Dates and times",
+      "on": true,
+      "pattern": "\\b\\d{4}-\\d\\d-\\d\\d(?:[T ]\\d\\d:\\d\\d(?::\\d\\d(?:\\.\\d+)?)?)?Z?\\b|\\b\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?\\b"
+    }
+  ],
+  "scrollback": 10000,
+  "sidebar": "left",
+  "startLocal": true,
+  "theme": "ksquare"
 }
