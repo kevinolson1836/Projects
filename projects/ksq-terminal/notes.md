@@ -64,3 +64,43 @@ Status codes are colored too, so a point in alarm or failed shows in red.
 | `Ctrl+,` | Settings |
 
 Serial connections start at 115200 baud by default.
+
+## Day 1
+
+- Started the app, with local, SSH and serial sessions, logs and color rules
+- Put the install command on this site
+
+## Day 2
+
+Released version 0.2.0 and ran it on a real Siemens PXC panel over serial. These are from that panel, with the addresses blurred.
+
+A point log, with the status and priority codes colored:
+
+![Point log from the panel in K-Square Terminal](./terminal.png)
+
+Overrides and the live watch, with the exact value where I'm hovering on the graph:
+
+<div class="photo-grid">
+
+![List of points I have overridden](./overrides.png)
+![Live values with a graph](./watch.png)
+
+</div>
+
+A finished checkout, with every point marked pass or fail:
+
+![Checkout list with passed and failed points](./checkout.png)
+
+The panel's own info, collected from its reports:
+
+![Panel settings and the reports they came from](./panel-info.png)
+
+Quick notes that save between sessions:
+
+![Notes page](./notes.png)
+
+The color rules are all regex and can be changed in the settings. Field panels get their own set:
+
+![Color rules for every session](./color-rules.png)
+
+![Color rules for field panels](./panel-color-rules.png)
